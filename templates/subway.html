@@ -300,6 +300,33 @@
       padding: 10px; background: #fee2e2; color: #991b1b;
       border-radius: 6px; font-size: .82rem;
     }
+
+    /* 모바일 — 우측 400px 패널은 좁은 화면에 안 맞음.
+       세로 적층으로 전환: 노선도 위, 패널 아래(하단 시트). 토글은 패널 상단 가로 막대. */
+    @media (max-width: 768px) {
+      body {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr 50vh;
+        transition: grid-template-rows .25s ease;
+      }
+      body.panel-collapsed { grid-template-columns: 1fr; grid-template-rows: 1fr 0; }
+      body.panel-collapsed .panel { transform: translateY(100%); }
+
+      .panel {
+        border-left: none;
+        border-top: 1px solid #e2e8f0;
+      }
+
+      .panel-toggle {
+        right: 50%; top: auto; bottom: 50vh;
+        transform: translate(50%, 50%);
+        width: 64px; height: 26px;
+        border: 1px solid #e2e8f0; border-bottom: none;
+        border-radius: 8px 8px 0 0;
+        box-shadow: 0 -2px 6px rgba(0,0,0,.06);
+      }
+      body.panel-collapsed .panel-toggle { right: 50%; bottom: 16px; }
+    }
   </style>
 </head>
 <body>
@@ -381,14 +408,24 @@
     if (!btn) return;
     const KEY = 'subwayPanelCollapsed';
 
+    // 화살표 — 데스크톱(우측 패널)은 ◀▶, 모바일(하단 패널)은 ▲▼
+    function arrowFor(collapsed) {
+      const mobile = window.matchMedia('(max-width: 768px)').matches;
+      if (mobile) return collapsed ? '▲' : '▼';
+      return collapsed ? '◀' : '▶';
+    }
     function setCollapsed(collapsed) {
       body.classList.toggle('panel-collapsed', collapsed);
-      btn.textContent = collapsed ? '◀' : '▶';
+      btn.textContent = arrowFor(collapsed);
       btn.title = collapsed ? '패널 열기' : '패널 닫기';
       try { localStorage.setItem(KEY, collapsed ? '1' : '0'); } catch (e) {}
     }
     btn.addEventListener('click', () => setCollapsed(!body.classList.contains('panel-collapsed')));
     try { setCollapsed(localStorage.getItem(KEY) === '1'); } catch (e) {}
+    // 화면 회전·리사이즈 시 화살표 방향 갱신
+    window.matchMedia('(max-width: 768px)').addEventListener('change', () => {
+      setCollapsed(body.classList.contains('panel-collapsed'));
+    });
   })();
 
   const LINE_COLORS = {1: '#D93F2C', 2: '#00A84D', 3: '#FFB100'};

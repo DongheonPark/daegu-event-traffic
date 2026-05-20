@@ -587,9 +587,10 @@ def _parse_kbo_month(year: int, month: int) -> list:
         # 구장: 마지막에서 두 번째 셀
         stadium = BeautifulSoup(cells[-2]["Text"], "html.parser").get_text(strip=True)
 
-        # 홈경기 판별: 삼성이 마지막 팀(홈팀) 이거나 구장이 '대구'
-        is_home = (teams and teams[-1] == "삼성") or stadium == "대구"
-        if not is_home:
+        # 대구 홈경기만 포함 — 삼성은 일부 홈경기를 포항야구장에서 치르나
+        # 대구 교통 서비스 범위 밖이므로 구장이 '대구'인 경기만 수집.
+        # (원정 경기도 구장이 대구가 아니므로 함께 제외됨)
+        if stadium != "대구":
             continue
 
         away_team = teams[0] if len(teams) >= 2 else "상대팀"
