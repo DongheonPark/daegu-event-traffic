@@ -370,21 +370,6 @@ def check_route():
                 event_duration_h=duration,
             )
 
-    # 인근 대체역 — 목적지 좌표 기준 800m~2km 내 다른 지하철역 (혼잡 회피)
-    alternative_stations = []
-    if to_lat and to_lon and target_event:
-        for s in fe.load_subway_stations_for_map():
-            if to_station and s["name"] == to_station["name"]:
-                continue
-            d = _haversine_m(to_lat, to_lon, s["lat"], s["lon"])
-            if 600 <= d <= 2000:
-                alternative_stations.append({
-                    **s, "dist_m": round(d),
-                    "walk_min": round(d / 70),  # 도보 70m/분
-                })
-        alternative_stations.sort(key=lambda x: x["dist_m"])
-        alternative_stations = alternative_stations[:3]
-
     return render_template(
         "check.html",
         category=category,
@@ -403,7 +388,6 @@ def check_route():
         ai_recommendation=ai_recommendation,
         ai_available=fai.is_available(),
         time_comparison=time_comparison,
-        alternative_stations=alternative_stations,
         road_load=road_load,
     )
 

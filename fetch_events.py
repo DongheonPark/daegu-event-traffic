@@ -324,8 +324,14 @@ def load_subway_stations_for_map() -> list:
             #   "명덕(2.28민주운동기념회관)" → "명덕"
             #   "신천(경북대입구)"            → "신천"
             short_name = raw_name.split("(")[0].strip()
+            # 역번호 4자리 0패딩 — station_pixels.json 키('0115' 등)와 매칭.
+            # CSV로 읽으면 정수화되어 앞 0이 사라지므로 복원.
+            _rid = str(r["역번호"]).strip()
+            if _rid.endswith(".0"):
+                _rid = _rid[:-2]
+            _rid = _rid.zfill(4)
             _subway_stations_cache.append({
-                "id":         str(r["역번호"]).strip(),
+                "id":         _rid,
                 "name":       short_name,
                 "name_full":  raw_name,   # 원본 보존 (참조용)
                 "line":       _LINE_CODE_MAP[line_code],
