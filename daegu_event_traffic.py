@@ -1264,7 +1264,7 @@ def generate_html_report(event, congestion_result, forecast, llm_response, weath
     <h2>🗺️ 행사장 위치</h2>
     <div id="kakaoMap" style="width:100%;height:420px;border-radius:8px;background:#f1f5f9"></div>
     <p style="margin-top:8px;font-size:.85rem;color:#94a3b8">
-      🎪 행사장 표시 · 인근 지하철역(빨강) · 카카오맵 지도 API
+      🎪 행사장 · 🚇 영향권 지하철역(빨강) · 🔴 핵심 500m / 🟠 확장 800m / ⚪ 보조 1.5km 반경 · 카카오맵 지도 API
     </p>
   </div>
   <script type="text/javascript"
@@ -1277,10 +1277,24 @@ def generate_html_report(event, congestion_result, forecast, llm_response, weath
     const stations = {[{'name': s, 'lat': 0, 'lon': 0} for s in (event.get('nearby_stations') or [])]};
     function initMap() {{
       const c = new kakao.maps.LatLng(lat, lon);
-      const map = new kakao.maps.Map(document.getElementById('kakaoMap'), {{ center: c, level: 5 }});
+      const map = new kakao.maps.Map(document.getElementById('kakaoMap'), {{ center: c, level: 6 }});
+
+      // 영향권 반경 원 — 핵심 500m / 확장 800m / 보조 1.5km (대시보드와 동일)
+      [
+        {{ r: 1500, color: '#94a3b8' }},
+        {{ r:  800, color: '#f59e0b' }},
+        {{ r:  500, color: '#dc2626' }},
+      ].forEach(z => {{
+        new kakao.maps.Circle({{
+          center: c, radius: z.r, strokeWeight: 2, strokeColor: z.color,
+          strokeOpacity: 0.7, strokeStyle: 'dashed',
+          fillColor: z.color, fillOpacity: 0.05, map: map,
+        }});
+      }});
+
       // 행사장 마커
       new kakao.maps.Circle({{
-        center: c, radius: 16, strokeWeight: 3, strokeColor: '#1d4ed8',
+        center: c, radius: 14, strokeWeight: 3, strokeColor: '#1d4ed8',
         strokeOpacity: 1, fillColor: '#3b82f6', fillOpacity: 1, map: map,
       }});
       new kakao.maps.CustomOverlay({{
@@ -1291,6 +1305,7 @@ def generate_html_report(event, congestion_result, forecast, llm_response, weath
                   </div>`,
         map: map,
       }});
+
       // 인근 역 마커 — /api/stations에서 좌표 가져와 표시
       const wanted = new Set(stations.map(s => s.name));
       fetch('/api/stations').then(r => r.json()).then(all => {{
@@ -1311,6 +1326,16 @@ def generate_html_report(event, congestion_result, forecast, llm_response, weath
           }});
         }});
       }});
+
+      // 영향권 1.5km 사방이 모두 보이도록 범위 자동 조정
+      const bounds = new kakao.maps.LatLngBounds();
+      const dLat = 1500 / 111000;
+      const dLon = 1500 / (111000 * Math.cos(lat * Math.PI / 180));
+      bounds.extend(new kakao.maps.LatLng(lat + dLat, lon));
+      bounds.extend(new kakao.maps.LatLng(lat - dLat, lon));
+      bounds.extend(new kakao.maps.LatLng(lat, lon + dLon));
+      bounds.extend(new kakao.maps.LatLng(lat, lon - dLon));
+      map.setBounds(bounds);
     }}
     if (window.kakao && kakao.maps) {{ kakao.maps.load(initMap); }}
     else {{

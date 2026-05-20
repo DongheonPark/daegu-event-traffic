@@ -17,8 +17,15 @@ from typing import Optional
 _URL = "https://www.dtro.or.kr/open_content_new/ko/OpenApi/stationTime.php"
 _DOMAIN = "www.dtro.or.kr"
 
-# 메모리 캐시 (역·방향·요일별 — 시간표는 자주 안 바뀜)
+# 메모리 캐시 (역·방향·요일별 — 시간표는 자주 안 바뀜). None(실패)도 캐싱.
 _cache: dict = {}
+
+# 회로 차단기 — dtro.or.kr은 SECUI 방화벽이 해외 클라우드 IP(예: Render)를
+# 차단/지연시킨다. 연속 실패가 누적되면 이후 호출은 HTTP 시도 없이 즉시 None 반환
+# → 호출부의 폴백(기본 차편 수)이 동작. 502(워커 타임아웃) 방지.
+_consecutive_failures = 0
+_api_disabled = False
+_FAILURE_THRESHOLD = 2
 
 
 def _new_session() -> requests.Session:
@@ -31,20 +38,21 @@ def _new_session() -> requests.Session:
 
 
 def _bypass_secui(session: requests.Session, url: str, params: dict,
-                  max_retries: int = 3) -> Optional[str]:
+                  max_retries: int = 2) -> Optional[str]:
     """SecuiASM 우회 — 1차 요청에서 sabSignature 추출 후 쿠키 설정 + 2차 재요청.
-    빈 응답 시 새 세션으로 재시도 (SecuiASM이 불안정하게 차단할 때 대응)."""
+    빈 응답 시 새 세션으로 재시도 (SecuiASM이 불안정하게 차단할 때 대응).
+    timeout은 짧게(5초) — 차단 환경에서 빠르게 실패해 워커 타임아웃 방지."""
     import time
     for attempt in range(max_retries):
         try:
-            r1 = session.get(url, params=params, timeout=10)
+            r1 = session.get(url, params=params, timeout=5)
             sig = re.search(r"sabSignature\s*=\s*'([^']+)'", r1.text)
             if sig:
                 session.cookies.set("sabFingerPrint", f"1920,1080,{_DOMAIN}",
                                     domain=_DOMAIN, path="/")
                 session.cookies.set("sabSignature", sig.group(1),
                                     domain=_DOMAIN, path="/")
-                r2 = session.get(url, params=params, timeout=10)
+                r2 = session.get(url, params=params, timeout=5)
                 text = r2.text
             else:
                 # 이미 통과한 상태면 r1이 곧 데이터
@@ -164,9 +172,15 @@ def fetch_schedule(stt_nm: str, line_cd: int, schedule_meth: str = "DOWN",
     합성·임의 시간표를 만들지 않고, 미지원 호선은 None을 반환한다.
     (※ _synthesize_schedule 함수는 정직성 원칙에 따라 호출하지 않음.)
     """
+    global _consecutive_failures, _api_disabled
+
     cache_key = (stt_nm, line_cd, schedule_meth, schedule_type)
     if cache_key in _cache:
         return _cache[cache_key]
+
+    # 회로 차단 — 누적 실패 시 HTTP 시도 없이 즉시 None (폴백 동작)
+    if _api_disabled:
+        return None
 
     # 정확한 파라미터 조합: STT_NM + LINE_NO
     # (문서엔 STN_NM·LINE_CD로 적혀있지만 실제 API는 STT_NM·LINE_NO만 정상 응답)
@@ -180,6 +194,14 @@ def fetch_schedule(stt_nm: str, line_cd: int, schedule_meth: str = "DOWN",
     xml = _bypass_secui(session, _URL, params)
     result = _parse_schedule_xml(xml) if xml else None
 
+    # 성공·실패 모두 캐싱 — 같은 키 재호출 시 외부 API 재시도 안 함
+    _cache[cache_key] = result
     if result:
-        _cache[cache_key] = result
+        _consecutive_failures = 0
+    else:
+        _consecutive_failures += 1
+        if _consecutive_failures >= _FAILURE_THRESHOLD and not _api_disabled:
+            _api_disabled = True
+            print(f"⚠️  DTRO 시간표 API 연속 {_consecutive_failures}회 실패 — "
+                  f"이후 호출 차단(폴백 차편 수 사용). 외부 IP 차단 가능성.")
     return result
