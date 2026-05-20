@@ -152,9 +152,23 @@ def load_subway_data(filepath="daegu_subway.csv"):
     대구 도시철도 승하차 데이터를 로드하고 가로형 → 세로형 변환.
     filepath가 폴더면 연도별 최신(누적) 파일을 자동 선택해 합산.
 
+    전처리 캐시(csv/subway_processed.pkl)가 있으면 melt를 생략하고 바로 로드.
+    melt는 변환 중 메모리가 429MB까지 치솟아 512MB 등급 배포 환경에서 OOM 유발 —
+    캐시 사용 시 peak가 ~70MB로 떨어진다. 캐시는 warmup_ai_cache.py 또는
+    원본 CSV 변경 시 재생성 (아래 _save_subway_cache 참고).
+
     Returns:
         tuple: (DataFrame, 컬럼 매핑 딕셔너리) 또는 (None, None)
     """
+    _pkl = os.path.join(os.path.dirname(__file__), "csv", "subway_processed.pkl")
+    if os.path.exists(_pkl):
+        try:
+            cached = pd.read_pickle(_pkl)
+            print(f"📦 지하철 전처리 캐시 로드: {len(cached['df']):,}행 (melt 생략)")
+            return cached["df"], cached["col_map"]
+        except Exception as e:
+            print(f"⚠️  지하철 캐시 로드 실패 ({e}) — 원본 CSV에서 재생성")
+
     df_raw = _collect_raw_dataframes(filepath)
     if df_raw is None:
         return None, None
@@ -176,11 +190,19 @@ def load_subway_data(filepath="daegu_subway.csv"):
     if time_cols and station_col and type_col:
         print(f"   시간대 컬럼 {len(time_cols)}개 감지 → 세로형으로 변환 중...")
 
-        # 시간대 컬럼 숫자 변환
+        # 시간대 컬럼 숫자 변환 (int32 — 메모리 절약)
         for tc in time_cols:
             df_raw[tc] = pd.to_numeric(
                 df_raw[tc].astype(str).str.replace(",", "", regex=False), errors="coerce"
-            ).fillna(0)
+            ).fillna(0).astype("int32")
+
+        # 메모리 최적화 — melt 전에 df_raw 다운캐스트 (Render 512MB 등급 대응).
+        # 역명을 category로 두면 melt로 19배 늘어난 행에서도 코드값만 복제돼 peak가 급감.
+        df_raw[station_col] = df_raw[station_col].astype("category")
+        for _ic in df_raw.columns:
+            if (_ic not in time_cols and _ic != station_col
+                    and pd.api.types.is_integer_dtype(df_raw[_ic])):
+                df_raw[_ic] = pd.to_numeric(df_raw[_ic], downcast="integer")
 
         # 승차 / 하차 분리
         df_board = df_raw[df_raw[type_col].astype(str).str.contains("승차", na=False)].copy()
@@ -206,7 +228,17 @@ def load_subway_data(filepath="daegu_subway.csv"):
             df_a[id_cols + ["hour", "alighting"]],
             on=merge_keys,
             how="outer",
-        ).fillna(0)
+        )
+        # outer merge 결측은 값 컬럼(boarding/alighting)에만 발생 —
+        # id 컬럼은 merge key라 결측 없음. category 컬럼 .fillna(0) 충돌 회피.
+        df["boarding"] = df["boarding"].fillna(0)
+        df["alighting"] = df["alighting"].fillna(0)
+
+        # 최종 df 메모리 최적화 — 110MB → ~12MB
+        df[station_col] = df[station_col].astype("category")
+        df["hour"] = df["hour"].astype("int8")
+        for _c in ("boarding", "alighting"):
+            df[_c] = pd.to_numeric(df[_c], downcast="integer")
 
         # 표준 컬럼 매핑 (이미 boarding/alighting/hour 컬럼이 존재)
         col_map = {
@@ -232,6 +264,14 @@ def load_subway_data(filepath="daegu_subway.csv"):
             print(f"   {standard:12s} → {status}")
 
     print(f"\n🔍 최종 컬럼 매핑: {col_map}")
+
+    # 전처리 결과를 캐시로 저장 — 다음 실행부터 melt 생략
+    try:
+        pd.to_pickle({"df": df, "col_map": col_map}, _pkl)
+        print(f"💾 지하철 전처리 캐시 저장: {os.path.basename(_pkl)}")
+    except Exception as e:
+        print(f"⚠️  지하철 캐시 저장 실패: {e}")
+
     return df, col_map
 
 

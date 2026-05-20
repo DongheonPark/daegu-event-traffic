@@ -23,9 +23,9 @@ _BUS_DIR = os.path.join(
     "대구광역시_정류소별 시간대별 승하차인원_20251231",
 )
 
-# 정류소 위치 파일 (csv/에서 자동 감지 — CSV·XLSX 둘 다)
+# 정류소 위치 파일 (csv/에서 자동 감지)
+# xlsx 직접 로드는 openpyxl 메모리 점유가 커 CSV로 변환해 사용
 _BUS_STOP_CANDIDATES = [
-    "csv/대구광역시_시내버스 정류소 위치정보.xlsx",
     "csv/대구광역시_시내버스 정류소 위치정보.csv",
     "csv/대구광역시_시내버스_정류소_위치정보.csv",
     "csv/시내버스 정류소 위치정보.csv",
@@ -34,7 +34,6 @@ _BUS_STOP_CANDIDATES = [
 
 # 배차간격 파일
 _BUS_HEADWAY_CANDIDATES = [
-    "csv/대구광역시_시내버스_정류소별_노선별_평균배차간격_20251114.xlsx",
     "csv/대구광역시_시내버스 평균 배차간격.csv",
     "csv/bus_headway.csv",
 ]

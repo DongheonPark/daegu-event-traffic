@@ -260,8 +260,10 @@ _CACHE_TTL_HOURS = 24
 # ============================================================
 import math
 
+# 대구 역사정보 CSV (원본 전체_도시철도역사정보 xlsx에서 대구만 추출).
+# xlsx 직접 로드는 openpyxl이 메모리를 수백 MB 점유 → CSV로 경량화.
 _STATION_COORDS_PATH = os.path.join(
-    os.path.dirname(__file__), "csv", "전체_도시철도역사정보_20260228.xlsx"
+    os.path.dirname(__file__), "csv", "대구도시철도_역사정보.csv"
 )
 _station_coords: dict = {}   # {역명: (lat, lon)}
 
@@ -273,7 +275,7 @@ def load_station_coords() -> dict:
         return _station_coords
     try:
         import pandas as pd
-        df = pd.read_excel(_STATION_COORDS_PATH, sheet_name=0)
+        df = pd.read_csv(_STATION_COORDS_PATH)
         # 운영기관 = 대구교통공사 필터
         daegu = df[df["운영기관명"].astype(str).str.contains("대구", na=False)]
         for _, r in daegu.iterrows():
@@ -306,7 +308,7 @@ def load_subway_stations_for_map() -> list:
         return _subway_stations_cache
     try:
         import pandas as pd
-        df = pd.read_excel(_STATION_COORDS_PATH, sheet_name=0)
+        df = pd.read_csv(_STATION_COORDS_PATH)
         daegu = df[df["운영기관명"].astype(str).str.contains("대구", na=False)]
         for _, r in daegu.iterrows():
             line_code = str(r["노선번호"]).strip()
