@@ -25,9 +25,6 @@ import fetch_events as fe
 import fetch_subway_schedule as fss
 
 
-# 대구 도시철도 환승역 — boarding 데이터가 두 호선 합산일 가능성
-_TRANSFER_STATIONS = {"반월당", "명덕", "청라언덕"}
-
 # 노선별 도심역 — 양방향 통근의 흡인점
 # 도심까지 = 모이는 흐름 (alighting decay 작음 — 차편에 사람 남음)
 # 도심 이후 = 빠지는 흐름 (alighting 그대로 적용 — 차편 비워짐)
@@ -37,9 +34,9 @@ _LINE_CENTER = {
     3: "청라언덕",    # 2·3호선 환승, 3호선 ID 0327
 }
 
-# 양방향 합산 데이터의 단방향 분배 한계 보정
-# alighting의 절반은 반대 방향 차편에서 내리는 사람 → 도심 진입 구간에서만 적용
-ALIGHT_DECAY_INBOUND  = 0.5   # 도심 진입 (모이는 흐름)
+# 도심 진입 구간 alighting 감쇠 — 진입 구간은 '모이는 흐름'이라 하차가 적다.
+# 0.3: 진입 구간에서 내리는 사람이 적어 차편에 누적이 잘 쌓이도록 보정.
+ALIGHT_DECAY_INBOUND  = 0.3   # 도심 진입 (모이는 흐름)
 ALIGHT_DECAY_OUTBOUND = 1.0   # 도심 진출 (빠지는 흐름)
 
 # 노선·방향·시간·요일 → {역명: 차편당 적재 추정}
@@ -146,13 +143,11 @@ def compute_line_load(df, col_map, line: int, direction: str,
     result = {}
     for idx, s in enumerate(ordered):
         # B/A 조회 — 짧은 이름(반월당) 우선, 없으면 풀네임(반월당(현대백화점))도 시도
+        # 환승역도 원본 데이터가 호선별 역번호로 분리돼 있어 groupby 평균이
+        # 이미 호선당 값을 준다 → 별도 분할 불필요.
         b, a = ba.get(s["name"], (0.0, 0.0))
         if b == 0 and a == 0 and s.get("name_full"):
             b, a = ba.get(s["name_full"], (0.0, 0.0))
-
-        # 환승역은 boarding 데이터가 두 호선 합산일 가능성 → 호선당 균등 분할
-        if s["name"] in _TRANSFER_STATIONS:
-            b, a = b / 2, a / 2
 
         # 단방향 추정 (양방향의 절반)
         b_dir = b / 2.0
