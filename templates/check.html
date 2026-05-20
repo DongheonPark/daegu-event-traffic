@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>대구 행사 혼잡 — 경로 확인 결과</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; background: #f1f5f9; color: #1e293b; font-size: 16px; }
+    .container { max-width: 720px; margin: 0 auto; padding: 28px 20px; }
+
+    .back-link { display: inline-flex; align-items: center; gap: 6px; color: #64748b; text-decoration: none; font-size: .9rem; margin-bottom: 20px; }
+    .back-link:hover { color: #2563eb; }
+
+    /* 입력 요약 */
+    .summary {
+      background: #fff; border-radius: 12px; padding: 18px 22px; margin-bottom: 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.04); font-size: .92rem;
+    }
+    .summary .row { display: flex; align-items: center; gap: 8px; padding: 4px 0; color: #475569; }
+    .summary .label { color: #94a3b8; flex: 0 0 60px; font-size: .85rem; }
+    .summary .value { font-weight: 600; color: #1e293b; }
+
+    /* 분기 헤더 */
+    .verdict {
+      border-radius: 16px; padding: 28px 28px 24px; margin-bottom: 18px;
+      color: #fff; box-shadow: 0 4px 12px rgba(0,0,0,.08);
+    }
+    .verdict.A { background: linear-gradient(135deg, #f97316, #ea580c); }
+    .verdict.B { background: linear-gradient(135deg, #eab308, #ca8a04); }
+    .verdict.C { background: linear-gradient(135deg, #dc2626, #b91c1c); }
+    .verdict.D { background: linear-gradient(135deg, #16a34a, #15803d); }
+    .verdict .badge { display: inline-block; background: rgba(255,255,255,.22); padding: 4px 12px; border-radius: 999px; font-size: .82rem; font-weight: 700; margin-bottom: 12px; }
+    .verdict h1 { font-size: 1.45rem; font-weight: 700; line-height: 1.35; margin-bottom: 8px; }
+    .verdict p { opacity: .9; font-size: .95rem; line-height: 1.55; }
+
+    /* 상세 카드 */
+    .card { background: #fff; border-radius: 14px; padding: 22px 26px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+    .card h3 { font-size: 1.05rem; margin-bottom: 12px; display: flex; align-items: baseline; gap: 8px; }
+    .card h3 .sub { font-size: .82rem; color: #94a3b8; font-weight: 500; }
+    .card-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: .92rem; }
+    .card-row:last-child { border-bottom: none; }
+    .card-row .k { color: #64748b; }
+    .card-row .v { color: #1e293b; font-weight: 600; }
+
+    /* modal split bar */
+    .modal-bar { display: flex; height: 28px; border-radius: 6px; overflow: hidden; margin: 10px 0 6px; background: #f1f5f9; }
+    .modal-seg { display: flex; align-items: center; justify-content: center; font-size: .76rem; font-weight: 700; color: #fff; min-width: 28px; }
+    .modal-seg.subway { background: #2563eb; }
+    .modal-seg.bus    { background: #16a34a; }
+    .modal-seg.car    { background: #94a3b8; }
+    .modal-seg.other  { background: #cbd5e1; color: #64748b; }
+    .modal-legend { display: flex; gap: 12px; font-size: .78rem; color: #64748b; margin-top: 6px; }
+    .modal-legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+    .modal-legend .s1::before { background: #2563eb; }
+    .modal-legend .s2::before { background: #16a34a; }
+    .modal-legend .s3::before { background: #94a3b8; }
+    .modal-legend .s4::before { background: #cbd5e1; }
+
+    /* 추천 */
+    .rec { background: #f0f9ff; border-left: 4px solid #2563eb; padding: 14px 18px; border-radius: 4px; margin-top: 10px; }
+    .rec strong { color: #1e40af; }
+    .rec ul { margin-top: 6px; padding-left: 22px; color: #1e3a5f; font-size: .92rem; line-height: 1.7; }
+
+    .note { color: #94a3b8; font-size: .82rem; margin-top: 12px; line-height: 1.5; }
+
+    .time-chip {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      font-size: .8rem; font-weight: 700;
+    }
+    .time-chip.warn { background: #fef3c7; color: #92400e; }
+    .time-chip.ok   { background: #dcfce7; color: #166534; }
+
+    footer { text-align: center; padding: 28px; color: #94a3b8; font-size: .82rem; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <a href="/" class="back-link">← 다시 조회</a>
+
+  {# 입력 요약 #}
+  <div class="summary">
+    <div class="row">
+      <span class="label">출발</span>
+      <span class="value">{{ from_name or '(미입력)' }}</span>
+      {% if from_station and from_station.name != from_name %}
+        <span style="color:#94a3b8;font-size:.82rem">· 인근역: {{ from_station.name }} ({{ from_station.dist_m }}m)</span>
+      {% endif %}
+    </div>
+    <div class="row">
+      <span class="label">도착</span>
+      <span class="value">{{ to_name or '(미입력)' }}</span>
+      {% if to_station and to_station.name != to_name %}
+        <span style="color:#94a3b8;font-size:.82rem">· 인근역: {{ to_station.name }} ({{ to_station.dist_m }}m)</span>
+      {% elif to_name and not to_station %}
+        <span style="color:#dc2626;font-size:.82rem">· 지하철 미접근 (도보 800m 내 역 없음 — 버스 권역)</span>
+      {% endif %}
+    </div>
+    <div class="row"><span class="label">시각</span><span class="value">{{ check_date_str }} {{ check_time_str }}</span></div>
+  </div>
+
+  {# 분기 헤더 #}
+  {% if category == 'A' %}
+    <div class="verdict A">
+      <div class="badge">A · 행사 참여 + 지하철 권역</div>
+      <h1>{{ target_event.name }} 가시는 길이군요.</h1>
+      <p>지하철 이용객이 집중되는 시간대에 혼잡이 심해질 수 있습니다. 출발 시간을 미리 조정하시는 것을 권합니다.</p>
+    </div>
+  {% elif category == 'B' %}
+    <div class="verdict B">
+      <div class="badge">B · 행사 참여 + 버스 권역</div>
+      <h1>{{ target_event.name }} 가시는 길이군요.</h1>
+      <p>지하철 미접근 권역으로 시내버스가 주된 접근 수단입니다. 행사 시작 1시간 전부터 인근 정류장이 붐빌 수 있습니다.</p>
+    </div>
+  {% elif category == 'C' %}
+    <div class="verdict C">
+      <div class="badge">C · 비참여 · 영향권 통과</div>
+      <h1>오늘 경로가 행사 혼잡 영향권을 지납니다.</h1>
+      <p>참여자가 몰리는 시간대를 피하거나, 출발을 늦추시면 한결 수월합니다.</p>
+    </div>
+  {% else %}
+    <div class="verdict D">
+      <div class="badge">D · 영향 없음</div>
+      <h1>입력하신 경로는 오늘 행사 영향권을 지나지 않습니다.</h1>
+      <p>평소 혼잡도로 이동하실 수 있겠습니다.</p>
+    </div>
+    {% if future_event_at_dest %}
+    <div class="card" style="border-left:4px solid #f59e0b">
+      <h3>📅 참고 · 목적지에 예정된 행사
+        <span class="sub">오늘은 영향 없음</span>
+      </h3>
+      <div class="card-row">
+        <span class="k">행사명</span>
+        <span class="v">{{ future_event_at_dest.name }}</span>
+      </div>
+      <div class="card-row">
+        <span class="k">날짜</span>
+        <span class="v">{{ future_event_at_dest.event_date }} {{ future_event_at_dest.start_time }}:00~{{ future_event_at_dest.end_time }}:00</span>
+      </div>
+      <div class="card-row">
+        <span class="k">예상 관중</span>
+        <span class="v">{{ "{:,}".format(future_event_at_dest.expected_visitors) }}명</span>
+      </div>
+      <p class="note" style="margin-top:8px">해당 날짜로 시각을 다시 입력하면 혼잡 예측을 받을 수 있습니다.</p>
+    </div>
+    {% endif %}
+  {% endif %}
+
+  {# 행사 정보 (A/B/C) #}
+  {% set focus = target_event or (affected_events[0] if affected_events else None) %}
+  {% if focus %}
+  <div class="card">
+    <h3>📅 영향 행사
+      <span class="sub">{{ focus.event_date }}</span>
+    </h3>
+    <div class="card-row"><span class="k">행사명</span><span class="v">{{ focus.name }}</span></div>
+    <div class="card-row"><span class="k">행사장</span><span class="v">{{ focus.venue }}</span></div>
+    <div class="card-row"><span class="k">시간</span><span class="v">{{ focus.start_time }}:00 ~ {{ focus.end_time }}:00</span></div>
+    <div class="card-row">
+      <span class="k">예상 관중</span>
+      <span class="v">{{ "{:,}".format(focus.expected_visitors) }}명
+        {% set src = focus.get('visitors_source', '') %}
+        {% if src.startswith('official_actual') %}
+          <span style="font-size:.7rem;color:#16a34a;background:#dcfce7;padding:1px 5px;border-radius:3px">실측 {{ src.split('_')[-1] }}</span>
+        {% elif src.startswith('kbo') %}
+          <span style="font-size:.7rem;color:#64748b">KBO 요일 평균</span>
+        {% else %}
+          <span style="font-size:.7rem;color:#94a3b8">추정</span>
+        {% endif %}
+      </span>
+    </div>
+    {% set src = focus.get('visitors_source', '') %}
+    <div style="margin-top:6px;padding:8px 10px;background:#f8fafc;border-left:3px solid #cbd5e1;
+                border-radius:4px;font-size:.74rem;color:#64748b;line-height:1.6">
+      📊 <b>산출 근거:</b>
+      {% if src.startswith('official_actual') %}
+        문화체육관광부 {{ src.split('_')[-1] }}년 지역축제 발표 방문객 ÷ 행사 일수
+      {% elif src == 'kbo_weekday' %}
+        KBO 삼성라이온즈 최근 시즌 요일별 평균 관중 추정값
+      {% else %}
+        행사장 최대 수용능력 가정 (문체부 DB 매칭 실패)
+      {% endif %}
+    </div>
+    {% if focus.line %}
+    <div class="card-row"><span class="k">접근</span><span class="v">{{ focus.line }}</span></div>
+    {% endif %}
+    {% if focus.access_type %}
+    {% set access_meta = {
+      'subway': ('🚇 지하철 중심', '#2563eb'),
+      'bus':    ('🚌 버스 중심', '#16a34a'),
+      'mixed':  ('🔀 혼합형', '#f59e0b'),
+    } %}
+    {% set lbl, col = access_meta[focus.access_type] %}
+    <div class="card-row">
+      <span class="k">접근유형</span>
+      <span class="v" style="color:{{ col }}">{{ lbl }}</span>
+    </div>
+    {% endif %}
+
+    {% if time_overlap %}
+      <div style="margin-top:14px">
+        <span class="time-chip warn">
+          ⚠️ 입력 시각이 {% if time_phase == 'arrival' %}입장 혼잡 윈도우{% else %}퇴장 혼잡 윈도우{% endif %}에 해당합니다
+        </span>
+        <p style="font-size:.74rem;color:#94a3b8;margin-top:6px;line-height:1.5">
+          입장 윈도우 = 행사 시작 −1시간 ~ +30분 · 퇴장 윈도우 = 행사 종료 −15분 ~ +1시간
+        </p>
+      </div>
+    {% else %}
+      <div style="margin-top:14px">
+        <span class="time-chip ok">
+          ✅ 입력 시각은 혼잡 윈도우 바깥입니다
+        </span>
+      </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {# 시점 비교 추천 (A/B 케이스만) #}
+  {% if time_comparison %}
+  <div class="card">
+    <h3>🕐 시점별 혼잡 예상
+      <span class="sub">언제 가면 덜 붐빌까?</span>
+    </h3>
+    <div style="display:grid;grid-template-columns:repeat({{ time_comparison|length }},1fr);gap:8px;margin-top:10px">
+      {% for tc in time_comparison %}
+      <div style="background:{% if tc.in_window %}#fef3c7{% else %}#dcfce7{% endif %};
+                  padding:14px 8px;border-radius:8px;text-align:center;
+                  border:2px solid {% if tc.in_window %}#f59e0b{% else %}#16a34a{% endif %};">
+        <div style="font-size:.78rem;color:#64748b;font-weight:700">{{ tc.label }}</div>
+        <div style="font-size:1.05rem;font-weight:700;color:#1e293b;margin:4px 0">{{ tc.time }}</div>
+        <div style="font-size:.78rem;font-weight:700;
+                    color:{% if tc.in_window %}#92400e{% else %}#166534{% endif %}">
+          {% if tc.in_window %}⚠️ 혼잡{% else %}✅ 여유{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <p style="font-size:.74rem;color:#94a3b8;margin-top:8px;line-height:1.5">
+      판정 기준: 입장/퇴장 혼잡 윈도우 진입 여부. 윈도우 안이면 입장객/퇴장객이 집중되어 혼잡.
+    </p>
+  </div>
+  {% endif %}
+
+  {# 접근수단 분담률 (A/B/C — 행사가 매칭된 모든 케이스) #}
+  {% if modal_split and (target_event or affected_events) %}
+  {% set s = (modal_split.subway * 100) | round | int %}
+  {% set b = (modal_split.bus    * 100) | round | int %}
+  {% set c = (modal_split.car    * 100) | round | int %}
+  {% set o = (modal_split.other  * 100) | round | int %}
+  <div class="card">
+    <h3>🚇 행사장 접근 수단 분담률
+      <span class="sub">이동통신 + 축제 방문객 결합 분석</span>
+    </h3>
+    <p style="font-size:.78rem;color:#94a3b8;margin-bottom:8px;line-height:1.5">
+      이동통신 행사일 인구 유입에서 평일 기준치를 뺀 값을 발표 방문객으로 나눈 비율.
+      이동통신 단일 사업자(점유율 ~30%) 기준이라 상대값(어느 수단이 많이 쓰이는지)은 신뢰, 절대값은 ±보정 필요.
+    </p>
+    <div class="modal-bar">
+      {% if s > 0 %}<div class="modal-seg subway" style="flex:{{ s }}">{{ s }}%</div>{% endif %}
+      {% if b > 0 %}<div class="modal-seg bus"    style="flex:{{ b }}">{{ b }}%</div>{% endif %}
+      {% if c > 0 %}<div class="modal-seg car"    style="flex:{{ c }}">{{ c }}%</div>{% endif %}
+      {% if o > 0 %}<div class="modal-seg other"  style="flex:{{ o }}">{{ o }}%</div>{% endif %}
+    </div>
+    <div class="modal-legend">
+      <span class="s1">지하철 {{ s }}%</span>
+      <span class="s2">버스 {{ b }}%</span>
+      <span class="s3">승용차 {{ c }}%</span>
+      <span class="s4">기타 {{ o }}%</span>
+    </div>
+  </div>
+  {% endif %}
+
+  {# 행사장 인근 도로 부하 — PDF 시 공식 통행량 + 행사 추가 차량 #}
+  {% if road_load %}
+  <div class="card" style="border-left:4px solid #f59e0b">
+    <h3>🚗 행사장 인근 간선도로 부하
+      <span class="sub">시 공식 통행량 + 행사 추가 추정</span>
+    </h3>
+    <p style="font-size:.78rem;color:#94a3b8;margin-bottom:10px;line-height:1.5">
+      {{ road_load.road }} ({{ road_load.section }}, 왕복 {{ road_load.lanes }}차로) ·
+      해당 시간대({{ road_load.hour }}시) 평소 통행량 추정값.
+    </p>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:8px">
+      <div style="background:#f8fafc;padding:12px;border-radius:6px;text-align:center">
+        <div style="font-size:.72rem;color:#94a3b8;font-weight:600">평소 통행량</div>
+        <div style="font-size:1.4rem;font-weight:700;color:#1e293b;margin-top:4px">{{ "{:,}".format(road_load.estimated) }}</div>
+        <div style="font-size:.7rem;color:#64748b">대/시</div>
+      </div>
+      <div style="background:#fff7ed;padding:12px;border-radius:6px;text-align:center">
+        <div style="font-size:.72rem;color:#92400e;font-weight:600">행사 추가</div>
+        <div style="font-size:1.4rem;font-weight:700;color:#c2410c;margin-top:4px">+{{ "{:,}".format(road_load.event_extra) }}</div>
+        <div style="font-size:.7rem;color:#92400e">대/시</div>
+      </div>
+      <div style="background:{% if road_load.increase_pct >= 30 %}#fee2e2{% elif road_load.increase_pct >= 15 %}#fef3c7{% else %}#dcfce7{% endif %};padding:12px;border-radius:6px;text-align:center">
+        <div style="font-size:.72rem;color:#64748b;font-weight:600">부하 증가율</div>
+        <div style="font-size:1.4rem;font-weight:700;color:{% if road_load.increase_pct >= 30 %}#b91c1c{% elif road_load.increase_pct >= 15 %}#a16207{% else %}#15803d{% endif %};margin-top:4px">+{{ road_load.increase_pct }}%</div>
+        <div style="font-size:.7rem;color:#64748b">증가</div>
+      </div>
+    </div>
+    <p style="font-size:.72rem;color:#94a3b8;margin-top:10px;line-height:1.5">
+      ※ 계산: 도로 12시간 총량({{ "{:,}".format(road_load.daily_12h_total) }}대) × 시간대 비중({{ road_load.proportion_of_day }}%) +
+      방문객 × 자동차분담률 ÷ 평균 탑승인원(1.3명) ÷ 행사 시간.
+      <br>출처: 2025년 대구광역시 교통관련 기초조사 (시 공식, 표 3-12·3-20).
+    </p>
+  </div>
+  {% endif %}
+
+  {# AI 개인화 추천 (있을 때) #}
+  {% if ai_recommendation %}
+  <div class="card" style="border-left:4px solid #7c3aed">
+    <h3>🤖 AI 맞춤 추천
+      <span class="sub" style="background:#7c3aed;color:#fff;padding:1px 8px;border-radius:4px;font-size:.68rem;font-weight:700">Gemini</span>
+    </h3>
+    <p style="font-size:.95rem;line-height:1.7;color:#1e293b;margin-top:6px">{{ ai_recommendation }}</p>
+    <p style="font-size:.72rem;color:#94a3b8;margin-top:8px">
+      ※ 입력 컨텍스트(출발·목적·시각·행사) 기반 자연어 추천. 정량값은 위 카드 참고.
+    </p>
+  </div>
+  {% endif %}
+
+  {# 인근 대체역 추천 #}
+  {% if alternative_stations %}
+  <div class="card">
+    <h3>🔀 인근 대체역
+      <span class="sub">한 역 떨어진 곳에서 내려 도보로</span>
+    </h3>
+    <p style="font-size:.82rem;color:#64748b;margin-bottom:10px;line-height:1.5">
+      목적역이 매우 혼잡할 때 인근 다른 호선 역에서 하차하는 것이 더 빠를 수 있습니다.
+    </p>
+    {% for s in alternative_stations %}
+    <div class="card-row">
+      <span class="k">
+        <span style="font-weight:700;color:#1e293b">{{ s.name }}</span>
+        <span style="font-size:.78rem;color:#64748b">· {{ s.line }}호선</span>
+      </span>
+      <span class="v">{{ s.dist_m }}m · 도보 약 {{ s.walk_min }}분</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {# 정적 추천 #}
+  {% if category == 'A' %}
+  <div class="rec">
+    <strong>💡 추천</strong>
+    <ul>
+      <li>행사 시작 1시간 전 도착을 목표로 20분 더 일찍 출발해보세요.</li>
+      {% if modal_split.get('bus', 0) >= 0.20 %}<li>지하철이 매우 붐비면 인근 시내버스 노선도 검토할 만합니다.</li>{% endif %}
+      <li>퇴장 시간대(행사 종료 ~ 1시간 후)는 역 진입이 어려울 수 있어 약간 늦춰 출발하는 방안도 있습니다.</li>
+    </ul>
+  </div>
+  {% elif category == 'B' %}
+  <div class="rec">
+    <strong>💡 추천</strong>
+    <ul>
+      <li>지하철 미접근 행사장입니다. 시내버스 노선과 배차간격 정보를 확인하세요.</li>
+      <li>차량 이용 시 행사장 주변 영향권 주차장(1.5km 이내)을 미리 파악해두세요.</li>
+    </ul>
+  </div>
+  <div class="card" id="nearby-bus-card">
+    <h3>🚏 행사장 인근 시내버스 정류소
+      <span class="sub">반경 500m</span>
+    </h3>
+    <div id="bus-stops-list">
+      <p style="color:#94a3b8;font-size:.88rem">불러오는 중…</p>
+    </div>
+  </div>
+  <script>
+    fetch('/api/bus_stops?lat={{ target_event.location_coords[0] }}&lon={{ target_event.location_coords[1] }}&radius=500&hour={{ target_event.start_time }}')
+      .then(r => r.json())
+      .then(data => {
+        const el = document.getElementById('bus-stops-list');
+        if (!data.stops || !data.stops.length) {
+          el.innerHTML = '<p style="color:#94a3b8;font-size:.88rem;line-height:1.6">정류소 위치 데이터가 아직 통합되지 않았습니다.<br><span style="font-size:.78rem">(csv/ 폴더에 「대구광역시_시내버스 정류소 위치정보.csv」 추가 시 자동 표시)</span></p>';
+          return;
+        }
+        el.innerHTML = data.stops.slice(0, 6).map(s => {
+          const board = s.avg_boarding != null
+            ? `<span style="font-size:.74rem;color:#64748b">평균 ${Math.round(s.avg_boarding)}명/시</span>`
+            : '';
+          const routesPreview = (s.routes || []).slice(0, 5).join(', ');
+          const moreRoutes = s.n_routes > 5 ? ` +${s.n_routes - 5}` : '';
+          const headwayRows = (s.headways || []).slice(0, 3).map(h =>
+            `<div style="font-size:.78rem;color:#64748b;padding-left:14px;margin-top:2px">
+              · <b style="color:#1e293b">${h.route}번</b>
+              <span style="color:#94a3b8">${h.direction}</span>
+              ${h.first.slice(0,5)}~${h.last.slice(0,5)} · 평균 ${Math.round(h.headway_min)}분 (일 ${h.daily}회)
+            </div>`).join('');
+          return `
+            <div style="padding:10px 0;border-bottom:1px solid #f1f5f9">
+              <div style="display:flex;justify-content:space-between;align-items:baseline">
+                <span><b>${s.name}</b> <span style="font-size:.76rem;color:#94a3b8">${s.dist_m}m</span></span>
+                ${board}
+              </div>
+              ${routesPreview ? `<div style="font-size:.78rem;color:#475569;margin-top:4px">🚌 ${routesPreview}${moreRoutes}</div>` : ''}
+              ${headwayRows}
+            </div>`;
+        }).join('');
+      })
+      .catch(() => {
+        document.getElementById('bus-stops-list').innerHTML =
+          '<p style="color:#94a3b8;font-size:.88rem">정류소 데이터 조회에 실패했습니다.</p>';
+      });
+  </script>
+  {% elif category == 'C' %}
+  <div class="rec">
+    <strong>💡 추천</strong>
+    <ul>
+      <li>15~30분 늦춰 출발하면 혼잡 피크를 피할 수 있습니다.</li>
+      <li>가능하다면 행사 영향권(반월당·수성알파시티 등)을 우회하는 노선을 고려하세요.</li>
+    </ul>
+  </div>
+  {% endif %}
+
+  {# 여러 행사 동시 영향 (C 케이스) #}
+  {% if category == 'C' and affected_events|length > 1 %}
+  <div class="card">
+    <h3>🔁 다른 영향 행사</h3>
+    {% for ev in affected_events[1:] %}
+    <div class="card-row">
+      <span class="k">{{ ev.start_time }}:00 · {{ ev.venue }}</span>
+      <span class="v">{{ ev.name }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <p class="note">
+    혼잡 예측은 과거 행사 데이터와 이동통신·문체부 발표 자료 결합 분석을 기반으로 합니다.
+    실시간 정확도는 보장되지 않으며 자발적 분산을 위한 참고용입니다.
+  </p>
+</div>
+
+<footer>
+  대구 이벤트 교통 혼잡 예측 서비스 ·
+  <a href="/admin" style="color:#94a3b8">관리자 패널</a> ·
+  <a href="/subway" style="color:#94a3b8">지하철 노선도</a>
+</footer>
+</body>
+</html>

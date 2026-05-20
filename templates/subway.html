@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>대구 지하철 — 행사 교통혼잡 예측</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      background: #f1f5f9; color: #1e293b;
+      display: grid; grid-template-columns: 1fr 400px;
+      height: 100vh; overflow: hidden;
+      transition: grid-template-columns .25s ease;
+    }
+    body.panel-collapsed { grid-template-columns: 1fr 0; }
+    body.panel-collapsed .panel { transform: translateX(100%); }
+    body.panel-collapsed .home-btn { right: 16px; }
+    body.panel-collapsed .panel-toggle { right: 16px; }
+
+    /* 좌측: 노선도 영역 */
+    .map-area {
+      overflow: auto;
+      background: #fff;
+      position: relative;
+    }
+    .map-wrap {
+      position: relative;
+      display: inline-block;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+    .map-wrap img {
+      display: block; user-select: none; -webkit-user-drag: none;
+    }
+
+    .station-dot {
+      position: absolute;
+      width: 28px; height: 28px; margin: -14px 0 0 -14px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: transform .12s ease, box-shadow .12s ease, opacity .2s ease;
+    }
+    .station-dot:hover { transform: scale(1.45); }
+    .station-dot.origin {
+      background: rgba(37, 99, 235, .35);
+      border: 3px solid #2563eb;
+      box-shadow: 0 0 0 4px rgba(37,99,235,.25);
+      z-index: 4;
+    }
+    .station-dot.dest {
+      background: rgba(220, 38, 38, .35);
+      border: 3px solid #dc2626;
+      box-shadow: 0 0 0 4px rgba(220,38,38,.25);
+      z-index: 4;
+    }
+    .station-dot.route {
+      background: rgba(245, 158, 11, .25);
+      border: 2px solid #f59e0b;
+      box-shadow: 0 0 0 2px rgba(245,158,11,.2);
+      z-index: 3;
+    }
+    .station-dot.dim { opacity: .25; }
+
+    .station-tooltip {
+      position: absolute;
+      background: #1e293b; color: #fff;
+      padding: 4px 10px; border-radius: 6px;
+      font-size: .82rem; font-weight: 600;
+      pointer-events: none; white-space: nowrap;
+      transform: translate(-50%, -130%);
+      opacity: 0; transition: opacity .12s;
+      z-index: 100;
+    }
+    .station-tooltip.show { opacity: 1; }
+
+    /* 줌 컨트롤 */
+    .zoom-controls {
+      position: fixed; left: 16px; bottom: 16px; z-index: 50;
+      display: flex; flex-direction: column;
+      background: #fff; border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,.12); overflow: hidden;
+    }
+    .zoom-controls button {
+      width: 42px; height: 42px;
+      border: none; background: #fff; cursor: pointer;
+      font-size: 1.1rem; font-weight: 700; color: #1e293b;
+      border-bottom: 1px solid #e2e8f0;
+      font-family: inherit;
+    }
+    .zoom-controls button:last-child { border-bottom: none; }
+    .zoom-controls button:hover { background: #f1f5f9; }
+    .zoom-level {
+      font-size: .68rem !important; font-weight: 600 !important;
+      color: #64748b !important; padding: 0 4px;
+      cursor: default !important;
+    }
+    .zoom-level:hover { background: #fff !important; }
+
+    .home-btn {
+      position: fixed; top: 16px; right: 416px;
+      padding: 8px 14px; background: #fff; border-radius: 8px;
+      text-decoration: none; color: #1e293b; font-size: .85rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,.08); z-index: 50;
+    }
+
+    /* 우측 패널 */
+    .panel {
+      background: #fff;
+      border-left: 1px solid #e2e8f0;
+      display: flex; flex-direction: column;
+      overflow: hidden;
+      transition: transform .25s ease;
+    }
+
+    /* 패널 토글 버튼 — 패널 왼쪽 가운데 부착, 열림/접힘에 따라 위치 이동 */
+    .panel-toggle {
+      position: fixed; right: 400px; top: 50%;
+      transform: translate(50%, -50%);
+      width: 28px; height: 56px;
+      background: #fff; border: 1px solid #e2e8f0;
+      border-right: none;
+      border-radius: 8px 0 0 8px;
+      box-shadow: -2px 0 6px rgba(0,0,0,.06);
+      cursor: pointer; z-index: 60;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; color: #475569;
+      transition: right .25s ease, background .15s, color .15s;
+    }
+    .panel-toggle:hover { background: #f1f5f9; color: #2563eb; }
+    .panel header {
+      padding: 20px 22px;
+      background: linear-gradient(135deg, #1e3a5f, #2563eb);
+      color: #fff;
+    }
+    .panel header h1 { font-size: 1.05rem; font-weight: 700; }
+    .panel header p { font-size: .82rem; opacity: .9; margin-top: 4px; }
+
+    .panel-body { flex: 1; overflow-y: auto; padding: 18px 22px; }
+
+    .step {
+      padding: 12px 14px; border-radius: 10px;
+      background: #f8fafc; margin-bottom: 10px;
+      border-left: 4px solid #cbd5e1;
+    }
+    .step.active { background: #dbeafe; border-left-color: #2563eb; }
+    .step.done { background: #f0fdf4; border-left-color: #16a34a; }
+    .step-label { font-size: .75rem; color: #64748b; margin-bottom: 3px; }
+    .step.active .step-label { color: #1e40af; }
+    .step.done .step-label { color: #15803d; }
+    .step-value { font-size: 1.05rem; font-weight: 700; }
+    .step-value .line-tag {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: .68rem; font-weight: 700; color: #fff;
+      margin-left: 4px; vertical-align: middle;
+    }
+    .step-value .line-tag.l1 { background: #D93F2C; }
+    .step-value .line-tag.l2 { background: #00A84D; }
+    .step-value .line-tag.l3 { background: #FFB100; color: #1e293b; }
+
+    .actions {
+      display: flex; gap: 6px; margin: 6px 0 14px;
+    }
+    .actions button {
+      flex: 1; padding: 8px;
+      font-size: .82rem; font-family: inherit;
+      border: 1px solid #cbd5e1; background: #fff;
+      border-radius: 6px; cursor: pointer;
+    }
+    .actions button:hover { background: #f1f5f9; }
+
+    /* 방향·옵션 */
+    .options {
+      display: flex; gap: 6px; margin-bottom: 10px;
+      font-size: .78rem;
+    }
+    .options select {
+      flex: 1; padding: 6px;
+      border: 1px solid #cbd5e1; border-radius: 6px;
+      font-family: inherit; font-size: .78rem;
+      background: #fff;
+    }
+
+    /* 차편 목록 — 카카오지하철식 (전·현·후 3편 + 펼치기) */
+    .schedule-section { margin-top: 16px; }
+    .schedule-header {
+      display: flex; justify-content: space-between; align-items: baseline;
+      margin-bottom: 8px;
+    }
+    .schedule-header h3 { font-size: .92rem; font-weight: 700; color: #1e293b; }
+    .schedule-header .direction { font-size: .78rem; color: #2563eb; font-weight: 600; }
+
+    .train-strip {
+      display: grid; grid-template-columns: 1fr 1.4fr 1fr;
+      gap: 8px; align-items: stretch;
+    }
+    .train-card {
+      padding: 12px 6px; border: 1px solid #e2e8f0;
+      border-radius: 8px; background: #fff;
+      cursor: pointer; text-align: center;
+      transition: all .12s;
+    }
+    .train-card:hover {
+      border-color: #2563eb; background: #f0f9ff;
+    }
+    .train-card.main {
+      background: #2563eb; color: #fff; border-color: #2563eb;
+      padding: 16px 6px;
+    }
+    .train-card .label {
+      font-size: .68rem; color: #94a3b8; margin-bottom: 2px;
+    }
+    .train-card.main .label { color: rgba(255,255,255,.7); }
+    .train-card .time { font-size: 1.05rem; font-weight: 700; }
+    .train-card.main .time { font-size: 1.25rem; }
+    .train-card .dest { font-size: .68rem; color: #64748b; margin-top: 2px; }
+    .train-card.main .dest { color: rgba(255,255,255,.8); }
+    .train-card.empty { background: #f8fafc; color: #94a3b8; cursor: default; }
+    .train-card.empty:hover { background: #f8fafc; }
+
+    .expand-btn {
+      margin-top: 8px; width: 100%;
+      padding: 8px; font-size: .82rem; font-family: inherit;
+      border: 1px solid #cbd5e1; background: #fff;
+      border-radius: 6px; cursor: pointer; color: #475569;
+    }
+    .expand-btn:hover { background: #f1f5f9; }
+
+    .train-full {
+      margin-top: 8px; max-height: 280px; overflow-y: auto;
+      border: 1px solid #e2e8f0; border-radius: 8px;
+      padding: 6px;
+      display: none;
+    }
+    .train-full.open { display: block; }
+    .train-full-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+      gap: 4px;
+    }
+    .train-full-grid .item {
+      padding: 6px 2px; border-radius: 4px;
+      text-align: center; cursor: pointer;
+      font-size: .82rem; font-weight: 600;
+      background: #fff; border: 1px solid #e2e8f0;
+    }
+    .train-full-grid .item:hover { background: #f0f9ff; border-color: #2563eb; }
+    .train-full-grid .item.past { opacity: .4; }
+    .train-full-grid .item.current { background: #2563eb; color: #fff; border-color: #2563eb; }
+
+    .selected-info {
+      margin-top: 14px; padding: 12px 14px;
+      background: #f0f9ff; border-left: 4px solid #2563eb;
+      border-radius: 6px;
+    }
+    .selected-info .label { font-size: .72rem; color: #1e40af; }
+    .selected-info .value { font-size: 1rem; font-weight: 700; margin-top: 3px; }
+
+    .crowding-box {
+      margin-top: 12px; padding: 14px;
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 8px;
+    }
+    .crowding-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0;
+    }
+    .crowding-row + .crowding-row { border-top: 1px dashed #e2e8f0; }
+    .crowding-row .col-label { font-size: .82rem; color: #64748b; }
+    .crowding-row .col-value {
+      display: flex; flex-direction: column; align-items: flex-end; gap: 3px;
+    }
+    .level-badge {
+      display: inline-block; padding: 4px 14px;
+      border-radius: 999px; color: #fff;
+      font-size: .95rem; font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+    .per-train {
+      font-size: .7rem; color: #94a3b8; font-weight: 400;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .event-alert {
+      margin-top: 10px; padding: 12px 14px;
+      background: #fef3c7; border-left: 4px solid #f59e0b;
+      border-radius: 6px; font-size: .85rem; line-height: 1.55;
+    }
+    .event-alert .event-name { font-weight: 700; color: #92400e; }
+    .event-alert .event-meta { font-size: .78rem; color: #b45309; margin-top: 4px; }
+
+    .placeholder {
+      padding: 14px; background: #fef3c7; border-radius: 8px;
+      font-size: .8rem; color: #92400e; line-height: 1.6;
+      margin-top: 12px;
+    }
+    .loading {
+      padding: 14px; text-align: center;
+      color: #64748b; font-size: .85rem;
+    }
+    .error {
+      padding: 10px; background: #fee2e2; color: #991b1b;
+      border-radius: 6px; font-size: .82rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="map-area" id="mapArea">
+    <a class="home-btn" href="/">← 행사 목록</a>
+    <div class="map-wrap" id="mapWrap">
+      <img id="map" src="/static/daegu_subway_map.jpg" alt="대구 지하철 노선도">
+    </div>
+    <div class="station-tooltip" id="tooltip"></div>
+
+    <div class="zoom-controls">
+      <button id="zoomIn" title="확대">＋</button>
+      <button class="zoom-level" id="zoomLevel">40%</button>
+      <button id="zoomOut" title="축소">－</button>
+      <button id="zoomReset" title="원래 크기">⌂</button>
+    </div>
+  </div>
+
+  <button class="panel-toggle" id="panelToggle" aria-label="패널 열기/닫기" title="패널 열기/닫기">▶</button>
+
+  <div class="panel">
+    <header>
+      <h1>🚇 대구 지하철 경로 안내</h1>
+      <p>출발역과 도착역을 노선도에서 선택하세요</p>
+    </header>
+
+    <div class="panel-body">
+      <div class="step active" id="step1">
+        <div class="step-label">출발역</div>
+        <div class="step-value" id="originVal">노선도에서 클릭</div>
+      </div>
+
+      <div class="step" id="step2">
+        <div class="step-label">도착역</div>
+        <div class="step-value" id="destVal">출발역 선택 후</div>
+      </div>
+
+      <div class="actions">
+        <button id="resetBtn">↻ 다시 선택</button>
+        <button id="swapBtn">⇅ 출발·도착 바꾸기</button>
+      </div>
+
+      <div class="options" id="optionsBox" style="display:none">
+        <select id="dayType">
+          <option value="WEEKDAY">평일</option>
+          <option value="SAT">토요일</option>
+          <option value="HOLIDAY">일/공휴일</option>
+        </select>
+      </div>
+
+      <div class="schedule-section" id="scheduleSection" style="display:none">
+        <div id="scheduleContent"></div>
+      </div>
+
+      <div class="selected-info" id="selectedInfo" style="display:none">
+        <div class="label">선택한 차편</div>
+        <div class="value" id="selectedValue"></div>
+
+        <div class="crowding-box" id="crowdingBox" style="display:none">
+          <div id="crowdingRows"></div>
+          <p style="font-size:.7rem;color:#94a3b8;line-height:1.55;margin-top:10px;padding-top:8px;border-top:1px dashed #e2e8f0">
+            ※ <b>혼잡도 등급</b>은 객차당 인원으로 판정 (여유 &lt; 30명 · 보통 30~60명 · 혼잡 60~100명 · 매우혼잡 100명↑).
+            <b>1편성·객차당 인원</b>은 노선 누적 carry-over 모델로 추정한 보조 수치 — 대구교통공사 역별 평일 승하차 데이터를
+            station_id 순서로 누적, 단방향 차편 수로 정규화. OD(역-역 통행) 데이터 부재로 양방향 절반 분배 + 도심역(반월당/청라언덕) 경계 보정 적용.
+            상대값(시간대 비교)은 신뢰, 절대값은 ±보정 필요.
+          </p>
+        </div>
+
+        <div class="event-alert" id="eventAlert" style="display:none"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  // 패널 토글 — 우측 정보 패널 열고/닫기 (localStorage로 상태 기억)
+  (function() {
+    const body = document.body;
+    const btn = document.getElementById('panelToggle');
+    if (!btn) return;
+    const KEY = 'subwayPanelCollapsed';
+
+    function setCollapsed(collapsed) {
+      body.classList.toggle('panel-collapsed', collapsed);
+      btn.textContent = collapsed ? '◀' : '▶';
+      btn.title = collapsed ? '패널 열기' : '패널 닫기';
+      try { localStorage.setItem(KEY, collapsed ? '1' : '0'); } catch (e) {}
+    }
+    btn.addEventListener('click', () => setCollapsed(!body.classList.contains('panel-collapsed')));
+    try { setCollapsed(localStorage.getItem(KEY) === '1'); } catch (e) {}
+  })();
+
+  const LINE_COLORS = {1: '#D93F2C', 2: '#00A84D', 3: '#FFB100'};
+
+  let stations = [];
+  let pixels = {};
+  let origin = null;
+  let destination = null;
+  let selectedTrain = null;
+  let zoom = 0.4;
+
+  const $ = (id) => document.getElementById(id);
+  const mapWrap = $('mapWrap');
+  const mapImg = $('map');
+  const tooltip = $('tooltip');
+
+  // ─── 줌 ───────────────────────────
+  function setZoom(z, originPoint = null) {
+    const prev = zoom;
+    zoom = Math.max(0.4, Math.min(4, z));
+    mapWrap.style.transform = `scale(${zoom})`;
+    $('zoomLevel').textContent = Math.round(zoom * 100) + '%';
+  }
+  $('zoomIn').addEventListener('click', () => setZoom(zoom * 1.25));
+  $('zoomOut').addEventListener('click', () => setZoom(zoom / 1.25));
+  $('zoomReset').addEventListener('click', () => setZoom(0.4));
+
+  // 초기 배율 적용 (선언값과 transform 동기화)
+  setZoom(0.4);
+
+  // Ctrl/Cmd + 휠로 줌
+  $('mapArea').addEventListener('wheel', (e) => {
+    if (!(e.ctrlKey || e.metaKey)) return;
+    e.preventDefault();
+    setZoom(zoom * (e.deltaY < 0 ? 1.1 : 1/1.1));
+  }, {passive: false});
+
+  // ─── 역 라벨 / 클릭 ───────────────
+  function lineTagHTML(line) {
+    return `<span class="line-tag l${line}">${line}호선</span>`;
+  }
+
+  // 같은 호선 내 출발~도착 사이 역 ID 집합 (경로 강조용)
+  function getRouteIds() {
+    if (!origin || !destination || origin.line !== destination.line) return new Set();
+    const oNum = parseInt(origin.id);
+    const dNum = parseInt(destination.id);
+    const [lo, hi] = oNum < dNum ? [oNum, dNum] : [dNum, oNum];
+    return new Set(
+      stations
+        .filter(s => s.line === origin.line)
+        .filter(s => {
+          const n = parseInt(s.id);
+          return n >= lo && n <= hi;
+        })
+        .map(s => s.id)
+    );
+  }
+
+  function renderDots() {
+    mapWrap.querySelectorAll('.station-dot').forEach(el => el.remove());
+
+    const routeIds = getRouteIds();
+    const routing = origin && destination;
+    mapWrap.classList.toggle('routing', !!routing);
+
+    const drawn = new Set();
+    stations.forEach(s => {
+      const p = pixels[s.id];
+      if (!p) return;
+      const key = `${Math.round(p.x/3)},${Math.round(p.y/3)}`;
+      if (drawn.has(key)) return;
+      drawn.add(key);
+
+      const sameLoc = stations.filter(st => {
+        const sp = pixels[st.id];
+        return sp && Math.abs(sp.x - p.x) <= 3 && Math.abs(sp.y - p.y) <= 3;
+      });
+
+      const dot = document.createElement('div');
+      dot.className = 'station-dot';
+      dot.style.left = p.x + 'px';
+      dot.style.top = p.y + 'px';
+
+      dot.addEventListener('mouseenter', (e) => {
+        const lines = sameLoc.map(st => st.line).sort().join('·');
+        tooltip.innerHTML = `${s.name} <span style="opacity:.7">(${lines}호선)</span>`;
+        const rect = e.target.getBoundingClientRect();
+        const mapAreaRect = $('mapArea').getBoundingClientRect();
+        tooltip.style.left = (rect.left - mapAreaRect.left + rect.width/2) + 'px';
+        tooltip.style.top = (rect.top - mapAreaRect.top) + 'px';
+        tooltip.classList.add('show');
+      });
+      dot.addEventListener('mouseleave', () => tooltip.classList.remove('show'));
+      dot.addEventListener('click', () => handleStationClick(s, sameLoc));
+
+      const isOrigin = origin && sameLoc.some(st => st.id === origin.id);
+      const isDest = destination && sameLoc.some(st => st.id === destination.id);
+      const isOnRoute = sameLoc.some(st => routeIds.has(st.id));
+
+      if (isOrigin) dot.classList.add('origin');
+      else if (isDest) dot.classList.add('dest');
+      else if (isOnRoute) dot.classList.add('route');
+      else if (routing) dot.classList.add('dim');
+
+      mapWrap.appendChild(dot);
+    });
+  }
+
+  function handleStationClick(station, sameLoc) {
+    if (!origin) {
+      origin = station;
+    } else if (!destination) {
+      if (sameLoc.some(st => st.id === origin.id)) return;
+      // 환승역 클릭 시 origin과 같은 호선이 있으면 우선 (환승 불필요로 처리)
+      const sameLine = sameLoc.find(st => st.line === origin.line);
+      destination = sameLine || station;
+    } else {
+      origin = station;
+      destination = null;
+      selectedTrain = null;
+    }
+    renderDots();
+    updateUI();
+  }
+
+  // ─── UI 업데이트 ───────────────
+  function updateUI() {
+    $('step1').classList.toggle('done', !!origin);
+    $('step1').classList.toggle('active', !origin);
+    $('step2').classList.toggle('active', !!origin && !destination);
+    $('step2').classList.toggle('done', !!destination);
+
+    $('originVal').innerHTML = origin ? `${origin.name}${lineTagHTML(origin.line)}`
+      : '<span style="color:#94a3b8">노선도에서 클릭</span>';
+    $('destVal').innerHTML = destination ? `${destination.name}${lineTagHTML(destination.line)}`
+      : origin ? '<span style="color:#94a3b8">도착역을 클릭</span>'
+              : '<span style="color:#94a3b8">출발역 선택 후</span>';
+
+    // 출도착 모두 선택되고 같은 호선이면 시간표 로드
+    if (origin && destination) {
+      $('optionsBox').style.display = 'flex';
+      $('scheduleSection').style.display = 'block';
+      loadSchedule();
+    } else {
+      $('optionsBox').style.display = 'none';
+      $('scheduleSection').style.display = 'none';
+      $('selectedInfo').style.display = 'none';
+      $('crowdingBox').style.display = 'none';
+      $('eventAlert').style.display = 'none';
+    }
+  }
+
+  // ─── 방향 자동 판정 ─────────────
+  // 같은 호선일 때 역번호 비교로 UP/DOWN 결정
+  function detectDirection() {
+    if (origin.line !== destination.line) return null;  // 환승 케이스(미지원)
+    const oNum = parseInt(origin.id);
+    const dNum = parseInt(destination.id);
+    return dNum > oNum ? 'DOWN' : 'UP';
+  }
+
+  // ─── 시간표 로드 ────────────────
+  // 환승 정보 (다른 호선 케이스). null이면 직통
+  let transferInfo = null;
+
+  // 시간표 상태 — 직통은 단일, 환승은 seg1/seg2 두 구간
+  // seg = {trains: [], mainIdx: int, direction: 'UP'|'DOWN', stnName, line, sectionLabel}
+  let segments = [];
+
+  function timeToMin(t) {
+    const [h, m] = t.split(':').map(Number);
+    return h * 60 + m;
+  }
+
+  function addMin(t, delta) {
+    const total = timeToMin(t) + delta;
+    const h = Math.floor(total / 60);
+    const m = total % 60;
+    return `${h}:${String(m).padStart(2, '0')}`;
+  }
+
+  function renderScheduleError(msg) {
+    return `<div class="error">시간표 조회 실패: ${msg}</div>`;
+  }
+
+  async function fetchTrains(stnName, line, direction, dayType) {
+    const url = `/api/schedule?stn=${encodeURIComponent(stnName)}&line=${line}&direction=${direction}&type=${dayType}`;
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const data = await r.json();
+    if (data.error) throw new Error(data.error);
+    return data.trains;
+  }
+
+  function findNextIdx(trains, fromTime) {
+    const fromMin = timeToMin(fromTime);
+    for (let i = 0; i < trains.length; i++) {
+      if (timeToMin(trains[i].time) >= fromMin) return i;
+    }
+    return trains.length - 1;
+  }
+
+  async function loadSchedule() {
+    const content = $('scheduleContent');
+    selectedTrain = null;
+    transferInfo = null;
+    segments = [];
+    $('selectedInfo').style.display = 'none';
+
+    const dayType = $('dayType').value;
+    const now = new Date();
+    const nowTime = `${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
+    content.innerHTML = '<div class="loading">시간표 불러오는 중…</div>';
+
+    try {
+      if (origin.line === destination.line) {
+        const dir = detectDirection();
+        const trains = await fetchTrains(origin.name, origin.line, dir, dayType);
+        const mainIdx = findNextIdx(trains, nowTime);
+        segments = [{
+          trains, mainIdx, direction: dir,
+          stnName: origin.name, line: origin.line,
+          sectionLabel: `${destination.name} 방면 (${dir==='DOWN'?'하행':'상행'})`,
+        }];
+      } else {
+        const routeR = await fetch(
+          `/api/route?origin_line=${origin.line}&dest_line=${destination.line}`
+          + `&origin_id=${origin.id}&dest_id=${destination.id}`);
+        transferInfo = await routeR.json();
+        if (transferInfo.error) throw new Error(transferInfo.error);
+
+        const hub_o = stations.find(s => s.name===transferInfo.transfer_station && s.line===origin.line);
+        const hub_d = stations.find(s => s.name===transferInfo.transfer_station && s.line===destination.line);
+        const dir1 = hub_o && parseInt(hub_o.id) > parseInt(origin.id) ? 'DOWN' : 'UP';
+        const dir2 = hub_d && parseInt(destination.id) > parseInt(hub_d.id) ? 'DOWN' : 'UP';
+
+        const trains1 = await fetchTrains(origin.name, origin.line, dir1, dayType);
+        const idx1 = findNextIdx(trains1, nowTime);
+        const seg1 = {
+          trains: trains1, mainIdx: idx1, direction: dir1,
+          stnName: origin.name, line: origin.line,
+          sectionLabel: `1구간: ${origin.line}호선 → ${transferInfo.transfer_station} 환승`,
+        };
+
+        const trains2 = await fetchTrains(transferInfo.transfer_station, destination.line, dir2, dayType);
+        const arr = addMin(trains1[idx1].time, transferInfo.seg1_minutes + transferInfo.walk_minutes);
+        const idx2 = findNextIdx(trains2, arr);
+        const seg2 = {
+          trains: trains2, mainIdx: idx2, direction: dir2,
+          stnName: transferInfo.transfer_station, line: destination.line,
+          sectionLabel: `2구간: ${transferInfo.transfer_station} → ${destination.name} (${destination.line}호선)`,
+        };
+        segments = [seg1, seg2];
+      }
+      renderSchedule();
+    } catch (e) {
+      content.innerHTML = renderScheduleError(e.message);
+    }
+  }
+
+  function renderSchedule() {
+    const banner = transferInfo ? `
+      <div class="placeholder" style="margin-bottom:10px">
+        🔄 <b>${transferInfo.transfer_station}</b>에서 ${transferInfo.to_line}호선 환승
+        <span style="font-size:.75rem;color:#a16207"> · 환승 도보 ${transferInfo.walk_minutes}분 · 총 약 ${transferInfo.total_minutes}분 예상</span>
+      </div>` : '';
+    const html = banner + segments.map((s, i) => renderSegment(s, i)).join('');
+    $('scheduleContent').innerHTML = html;
+
+    segments.forEach((seg, segIdx) => {
+      const root = document.querySelector(`[data-seg="${segIdx}"]`);
+      if (!root) return;
+      root.querySelectorAll('.train-card:not(.empty)').forEach(card => {
+        card.addEventListener('click', () => selectTrain(segIdx, parseInt(card.dataset.idx)));
+      });
+      const btn = root.querySelector('.expand-btn');
+      const full = root.querySelector('.train-full');
+      if (btn) btn.addEventListener('click', () => full.classList.toggle('open'));
+      root.querySelectorAll('.train-full .item').forEach(it => {
+        it.addEventListener('click', () => {
+          selectTrain(segIdx, parseInt(it.dataset.idx));
+          full.classList.remove('open');
+        });
+      });
+    });
+    updateSelectedTrain();
+  }
+
+  // 경유 역 시각 계산: 출발 → 도착 사이 역들의 통과 추정 시각
+  function getStopovers(seg, segIdx) {
+    let fromStn, toStn;
+    if (segIdx === 0 && segments.length === 1) {
+      // 직통: origin → destination
+      fromStn = origin; toStn = destination;
+    } else if (segIdx === 0 && segments.length > 1 && transferInfo) {
+      // 환승 1구간: origin → 환승역
+      fromStn = origin;
+      toStn = stations.find(s => s.name === transferInfo.transfer_station && s.line === origin.line);
+    } else if (segIdx === 1 && transferInfo) {
+      // 환승 2구간: 환승역 → destination
+      fromStn = stations.find(s => s.name === transferInfo.transfer_station && s.line === destination.line);
+      toStn = destination;
+    }
+    if (!fromStn || !toStn) return [];
+
+    const oNum = parseInt(fromStn.id);
+    const dNum = parseInt(toStn.id);
+    const [lo, hi] = oNum < dNum ? [oNum, dNum] : [dNum, oNum];
+    const between = stations
+      .filter(s => s.line === fromStn.line)
+      .filter(s => {
+        const n = parseInt(s.id);
+        return n > lo && n < hi;
+      });
+    // id 기준 중복 제거 (혹시 모를 데이터 중복 방어)
+    const dedupe = Array.from(new Map(between.map(s => [s.id, s])).values());
+    // 거리 순으로 정렬 (출발에서 가까운 순)
+    dedupe.sort((a, b) => oNum < dNum
+      ? parseInt(a.id) - parseInt(b.id)
+      : parseInt(b.id) - parseInt(a.id));
+    return dedupe;
+  }
+
+  function renderSegment(seg, segIdx) {
+    const main = seg.trains[seg.mainIdx];
+    const prev = seg.mainIdx > 0 ? seg.trains[seg.mainIdx - 1] : null;
+    const next = seg.mainIdx < seg.trains.length - 1 ? seg.trains[seg.mainIdx + 1] : null;
+    const card = (label, t, idx, cls='') => t
+      ? `<div class="train-card ${cls}" data-idx="${idx}">
+           <div class="label">${label}</div>
+           <div class="time">${t.time}</div>
+           <div class="dest">${t.destination ? '→'+t.destination : '&nbsp;'}</div>
+         </div>`
+      : `<div class="train-card empty">
+           <div class="label">${label}</div>
+           <div class="time">—</div>
+           <div class="dest">&nbsp;</div>
+         </div>`;
+
+    // 경유 역 시각 — API에서 실제 도착 시각 조회 (정확)
+    const stopovers = getStopovers(seg, segIdx);
+    const stopoverContainerId = `stopovers-${segIdx}-${seg.mainIdx}`;
+    const stopoverHTML = stopovers.length ? `
+      <div id="${stopoverContainerId}"
+           style="margin-top:6px;font-size:.74rem;color:#64748b;line-height:1.6;
+                  padding:8px 12px;background:#f8fafc;border-radius:6px">
+        <div style="color:#94a3b8;margin-bottom:4px">↳ 경유 도착 시각 (대구교통공사 시각표 기준):</div>
+        ${stopovers.map(s => `
+          <div data-stn="${s.name}" style="padding:2px 0;display:flex;gap:10px">
+            <span class="stop-time" style="color:#475569;min-width:42px">…</span>
+            <span style="color:#1e293b">${s.name}</span>
+          </div>`).join('')}
+      </div>` : '';
+    if (stopovers.length) {
+      const stnList = stopovers.map(s => s.name).join(',');
+      const dest = main.destination || '';
+      const url = `/api/stopover_times?stations=${encodeURIComponent(stnList)}`
+                + `&line=${seg.line}&direction=${seg.direction}`
+                + `&day=${$('dayType').value}`
+                + `&dest=${encodeURIComponent(dest)}&from_time=${main.time}`;
+      // 비동기 — 렌더 후 도착 시각 채움
+      setTimeout(() => {
+        fetch(url).then(r => r.json()).then(timeMap => {
+          const box = document.getElementById(stopoverContainerId);
+          if (!box) return;
+          box.querySelectorAll('[data-stn]').forEach(row => {
+            const stn = row.getAttribute('data-stn');
+            const t = timeMap[stn];
+            const el = row.querySelector('.stop-time');
+            if (el) el.textContent = t || '—';
+          });
+        }).catch(() => {});
+      }, 0);
+    }
+
+    // 2구간이면 환승 후 가능 시각 이전 차편은 past 처리
+    let cutoffMin = -1;
+    if (segIdx === 1 && segments[0] && transferInfo) {
+      const arr = addMin(segments[0].trains[segments[0].mainIdx].time,
+                         transferInfo.seg1_minutes + transferInfo.walk_minutes);
+      cutoffMin = timeToMin(arr);
+    } else {
+      const n = new Date();
+      cutoffMin = n.getHours()*60 + n.getMinutes();
+    }
+    const fullList = seg.trains.map((t, i) => {
+      const past = timeToMin(t.time) < cutoffMin;
+      const cur = i === seg.mainIdx;
+      return `<div class="item${past?' past':''}${cur?' current':''}" data-idx="${i}">${t.time}</div>`;
+    }).join('');
+
+    const note = (segIdx === 1 && transferInfo)
+      ? `<div style="font-size:.72rem;color:#64748b;margin:4px 0 6px">
+           ↳ 환승 후 탑승 가능: ${addMin(segments[0].trains[segments[0].mainIdx].time,
+                                          transferInfo.seg1_minutes + transferInfo.walk_minutes)} 이후
+         </div>` : '';
+
+    return `
+      <div class="schedule-section" data-seg="${segIdx}" style="margin-bottom:14px">
+        <div class="schedule-header"><h3>🚆 ${seg.sectionLabel}</h3></div>
+        ${note}
+        <div class="train-strip">
+          ${card('이전', prev, seg.mainIdx - 1)}
+          ${card('선택', main, seg.mainIdx, 'main')}
+          ${card('다음', next, seg.mainIdx + 1)}
+        </div>
+        ${stopoverHTML}
+        <button class="expand-btn">▼ 전체 시간표 (${seg.trains.length}편) 펼치기</button>
+        <div class="train-full"><div class="train-full-grid">${fullList}</div></div>
+      </div>`;
+  }
+
+  function selectTrain(segIdx, newIdx) {
+    if (newIdx < 0 || newIdx >= segments[segIdx].trains.length) return;
+    segments[segIdx].mainIdx = newIdx;
+    // 1구간 변경 시 2구간 자동 재계산
+    if (segIdx === 0 && segments.length > 1 && transferInfo) {
+      const arr = addMin(segments[0].trains[newIdx].time,
+                         transferInfo.seg1_minutes + transferInfo.walk_minutes);
+      segments[1].mainIdx = findNextIdx(segments[1].trains, arr);
+    }
+    renderSchedule();
+  }
+
+  function updateSelectedTrain() {
+    const seg1 = segments[0];
+    if (!seg1) return;
+    const t = seg1.trains[seg1.mainIdx];
+    selectedTrain = t;
+    const transferStr = (segments.length > 1 && transferInfo)
+      ? ` → ${transferInfo.transfer_station} 환승 → ${segments[1].trains[segments[1].mainIdx].time} 탑승`
+      : '';
+    $('selectedValue').textContent = `${t.time} 출발${t.destination?` (${t.destination} 행)`:''}${transferStr}`;
+    $('selectedInfo').style.display = 'block';
+    loadCrowding(t);
+  }
+
+  async function fetchOneCrowding(seg, direction, dayType, dateStr) {
+    const t = seg.trains[seg.mainIdx];
+    const url = `/api/crowding?stn=${encodeURIComponent(seg.stnName)}`
+              + `&line=${seg.line}&dir=${direction}`
+              + `&time=${encodeURIComponent(t.time)}`
+              + `&day=${dayType}&date=${dateStr}`;
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const d = await r.json();
+    if (d.error) throw new Error(d.error);
+    return d;
+  }
+
+  async function loadCrowding(train) {
+    if (!origin || segments.length === 0) return;
+    const dayType = $('dayType').value;
+    const dateStr = new Date().toISOString().slice(0, 10);
+
+    $('crowdingBox').style.display = 'none';
+    $('eventAlert').style.display = 'none';
+
+    try {
+      const results = [];
+      for (let i = 0; i < segments.length; i++) {
+        const seg = segments[i];
+        const d = await fetchOneCrowding(seg, seg.direction, dayType, dateStr);
+        results.push({seg, data: d});
+      }
+      renderCrowding(results);
+    } catch (e) {
+      $('crowdingBox').style.display = 'block';
+      $('crowdingRows').innerHTML = `<div class="error">혼잡도 조회 실패: ${e.message}</div>`;
+    }
+  }
+
+  function renderCrowding(results) {
+    const rows = [];
+    let eventData = null;
+
+    results.forEach((res, segIdx) => {
+      const d = res.data;
+      const seg = res.seg;
+      const segLabel = results.length > 1
+        ? (segIdx === 0 ? `1구간: ${seg.stnName}` : `2구간: ${seg.stnName}`)
+        : `${seg.stnName}`;
+
+      const cars = d.cars_per_train || 6;
+      const detailFor = (n) => {
+        const t = Math.round(n);
+        const pc = Math.round(n / cars);
+        return `참고: 1편성 ${t.toLocaleString()}명 · 객차당 ~${pc}명`;
+      };
+
+      if (d.event && d.event.present) {
+        eventData = d.event;
+        rows.push(`
+          <div class="crowding-row">
+            <span class="col-label">${segLabel} (${d.train_time})</span>
+            <span class="col-value">
+              <span class="level-badge" style="background:${d.normal.color}">${d.normal.emoji} ${d.normal.level}</span>
+              <span class="per-train" title="노선 누적 모델 — 차편 안 추정 적재 인원">${detailFor(d.normal.per_train)}</span>
+            </span>
+          </div>
+          <div class="crowding-row">
+            <span class="col-label" style="padding-left:14px;font-size:.78rem;color:#92400e">↳ 행사일 예상</span>
+            <span class="col-value">
+              <span class="level-badge" style="background:${d.estimated.color}">${d.estimated.emoji} ${d.estimated.level}</span>
+              <span class="per-train" title="누적 적재 + 행사 가산">${detailFor(d.estimated.per_train)}</span>
+            </span>
+          </div>`);
+      } else {
+        rows.push(`
+          <div class="crowding-row">
+            <span class="col-label">${segLabel} (${d.train_time})</span>
+            <span class="col-value">
+              <span class="level-badge" style="background:${d.normal.color}">${d.normal.emoji} ${d.normal.level}</span>
+              <span class="per-train" title="노선 누적 모델 — 차편 안 추정 적재 인원">${detailFor(d.normal.per_train)}</span>
+            </span>
+          </div>`);
+      }
+      rows.push(`
+        <div class="crowding-row">
+          <span class="col-label" style="font-size:.7rem;color:#94a3b8;padding-left:14px">시간당 차편</span>
+          <span class="per-train">약 ${d.trains_per_hour}편</span>
+        </div>`);
+    });
+
+    $('crowdingRows').innerHTML = rows.join('');
+    $('crowdingBox').style.display = 'block';
+
+    if (eventData) {
+      $('eventAlert').innerHTML = `
+        ⚠️ <span class="event-name">오늘 인근에 '${eventData.name}' ${eventData.category === 'kbo' ? '경기' : '행사'}가 있어 혼잡이 예상됩니다.</span>
+        <div class="event-meta">
+          📍 ${eventData.venue} · 👥 약 ${eventData.expected_visitors.toLocaleString()}명 예상 ·
+          🚇 차편당 +${eventData.addition_per_train}명 가산
+        </div>`;
+      $('eventAlert').style.display = 'block';
+    } else {
+      $('eventAlert').style.display = 'none';
+    }
+  }
+
+
+  // 요일 변경 시 재조회
+  $('dayType').addEventListener('change', () => {
+    if (origin && destination) loadSchedule();
+  });
+
+  // 초기화 버튼
+  $('resetBtn').addEventListener('click', () => {
+    origin = null; destination = null; selectedTrain = null;
+    renderDots(); updateUI();
+  });
+  $('swapBtn').addEventListener('click', () => {
+    if (!origin || !destination) return;
+    [origin, destination] = [destination, origin];
+    selectedTrain = null;
+    renderDots(); updateUI();
+  });
+
+  // 데이터 로드
+  Promise.all([
+    fetch('/api/stations').then(r => r.json()),
+    fetch('/static/station_pixels.json').then(r => r.json()),
+  ]).then(([stationsData, pixelsData]) => {
+    stations = stationsData;
+    pixels = pixelsData;
+    renderDots();
+    updateUI();
+  });
+  </script>
+</body>
+</html>

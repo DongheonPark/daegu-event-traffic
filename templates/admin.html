@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>대구 이벤트 교통 혼잡 예측</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; background: #f1f5f9; color: #1e293b; font-size: 16px; }
+    header { background: linear-gradient(135deg, #1e3a5f, #2563eb); color: #fff; padding: 36px 40px; }
+    header h1 { font-size: 1.6rem; font-weight: 700; }
+    header p { margin-top: 8px; opacity: .85; font-size: .95rem; }
+    .container { max-width: 960px; margin: 0 auto; padding: 36px 20px; }
+
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .refresh-btn { font-size: .85rem; color: #2563eb; text-decoration: none; border: 1px solid #2563eb; border-radius: 6px; padding: 5px 14px; }
+    .refresh-btn:hover { background: #2563eb; color: #fff; }
+
+    /* 탭 */
+    .tabs { display: flex; gap: 8px; margin-bottom: 24px; }
+    .tab-btn {
+      padding: 8px 20px; border-radius: 999px; border: none; cursor: pointer;
+      font-size: .9rem; font-weight: 600; font-family: inherit;
+      background: #e2e8f0; color: #64748b; transition: all .15s;
+    }
+    .tab-btn:hover { background: #cbd5e1; color: #1e293b; }
+    .tab-btn.active { background: #2563eb; color: #fff; }
+    .tab-count {
+      display: inline-block; background: rgba(255,255,255,.3); color: inherit;
+      border-radius: 999px; padding: 0 7px; font-size: .78rem; margin-left: 4px;
+    }
+    .tab-btn:not(.active) .tab-count { background: #fff; color: #64748b; }
+
+    /* 카드 */
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+    .card { background: #fff; border-radius: 14px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,.08); display: flex; flex-direction: column; gap: 10px; }
+    .card[data-category="kbo"] { border-top: 3px solid #2563eb; }
+    .card[data-category="festival"] { border-top: 3px solid #f59e0b; }
+    .card-date { font-size: .82rem; font-weight: 700; color: #2563eb; letter-spacing: .04em; }
+    .card-title { font-size: 1.05rem; font-weight: 700; line-height: 1.4; }
+    .card-meta { font-size: .88rem; color: #475569; line-height: 2; }
+    .chip { display: inline-block; background: #e0f2fe; color: #0369a1; border-radius: 999px; padding: 2px 9px; font-size: .78rem; font-weight: 600; margin-left: 4px; }
+    .chip.festival { background: #fef3c7; color: #92400e; }
+    .btn { margin-top: auto; display: block; text-align: center; background: #2563eb; color: #fff; padding: 11px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: .9rem; }
+    .btn:hover { background: #1d4ed8; }
+
+    .empty { text-align: center; padding: 60px 20px; color: #94a3b8; }
+    .empty p { margin-top: 12px; font-size: .9rem; line-height: 1.8; }
+    .hidden { display: none; }
+
+    footer { text-align: center; padding: 28px; color: #94a3b8; font-size: .85rem; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>🚦 대구 이벤트 교통 혼잡 — 관리자 패널</h1>
+  <p>행사별 혼잡도 분석·분담률·주차 영향권을 한눈에 보는 운영자 화면입니다. <a href="/" style="color:#bfdbfe">← 시민 사이트로</a></p>
+</header>
+
+<div class="container">
+  <div class="top-bar">
+    <div></div>
+    <div style="display:flex;gap:8px">
+      <a class="refresh-btn" href="/admin/verify" style="border-color:#2563eb;color:#2563eb">🔍 데이터 교차 검증</a>
+      <a class="refresh-btn" href="/subway" style="border-color:#16a34a;color:#16a34a">🚇 지하철 노선도</a>
+      <a class="refresh-btn" href="/refresh">데이터 갱신</a>
+    </div>
+  </div>
+
+  {% set event_list = events | list %}
+  {% if event_list %}
+
+  {% set kbo_count = event_list | selectattr('1.category', 'equalto', 'kbo') | list | length %}
+  {% set festival_count = event_list | selectattr('1.category', 'equalto', 'festival') | list | length %}
+
+  {# 탭 #}
+  <div class="tabs">
+    <button class="tab-btn active" onclick="filterTab('all', this)">
+      전체 <span class="tab-count">{{ event_list | length }}</span>
+    </button>
+    <button class="tab-btn" onclick="filterTab('kbo', this)">
+      ⚾ KBO 야구 <span class="tab-count">{{ kbo_count }}</span>
+    </button>
+    {% if festival_count > 0 %}
+    <button class="tab-btn" onclick="filterTab('festival', this)">
+      🎉 축제·행사 <span class="tab-count">{{ festival_count }}</span>
+    </button>
+    {% endif %}
+  </div>
+
+  {# 카드 목록 #}
+  <div class="card-grid" id="cardGrid">
+    {% for idx, e in event_list %}
+    <div class="card" data-category="{{ e.category }}">
+      <div class="card-date">
+        {{ e.event_date }} ({{ e.day_type }})
+        {% if e.get('date_estimated') %}
+        <span style="font-size:.72rem;background:#fef9c3;color:#854d0e;border-radius:4px;padding:1px 6px;margin-left:4px;">날짜 추정</span>
+        {% endif %}
+      </div>
+      <div class="card-title">{{ e.name }}</div>
+      <div class="card-meta">
+        📍 {{ e.venue }}<br>
+        🕐 {{ e.start_time }}:00 ~ {{ e.end_time }}:00<br>
+        👥 예상 관중 {{ "{:,}".format(e.expected_visitors) }}명
+        {% set src = e.get('visitors_source', '') %}
+        {% if src.startswith('official_actual') %}
+        <span style="font-size:.72rem;color:#16a34a;background:#dcfce7;padding:1px 5px;border-radius:3px">실측 {{ src.split('_')[-1] }}</span>
+        {% else %}
+        <span style="font-size:.72rem;color:#94a3b8;">(추정)</span>
+        {% endif %}
+        {% if e.line %}
+        <span class="chip {% if e.category == 'festival' %}festival{% endif %}">
+          🚇 {{ e.line }}
+        </span>
+        {% endif %}
+      </div>
+      {% if e.access_type %}
+      {% set access_map = {
+        'subway': ('🚇 지하철 중심', '#2563eb'),
+        'bus':    ('🚌 버스 중심', '#16a34a'),
+        'mixed':  ('🔀 혼합형', '#f59e0b'),
+      } %}
+      {% set a_lbl, a_col = access_map[e.access_type] %}
+      <div style="margin-top:4px">
+        <span style="font-size:.72rem;font-weight:700;color:{{ a_col }};background:{{ a_col }}18;padding:2px 8px;border-radius:999px">{{ a_lbl }}</span>
+      </div>
+      {% endif %}
+      {% if e.description %}
+      <div style="font-size:.85rem;color:#64748b;line-height:1.5;">{{ e.description[:60] }}{% if e.description|length > 60 %}…{% endif %}</div>
+      {% endif %}
+      <div style="display:flex;gap:6px;margin-top:auto">
+        <a class="btn" href="/analyze/{{ idx }}" style="flex:1;font-size:.82rem;padding:9px">📊 혼잡 분석</a>
+        <a class="btn" href="/admin/{{ idx }}" style="flex:1;font-size:.82rem;padding:9px;background:#7c3aed">🏢 운영 대시보드</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="empty">
+    <div style="font-size:2rem;">📭</div>
+    <p>
+      현재 수집된 행사 데이터가 없습니다.<br>
+      KBO 스크래핑 오류이거나 TOUR_API_KEY가 설정되지 않은 경우입니다.<br>
+      <code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:.85rem;">
+        export TOUR_API_KEY="발급받은키"
+      </code> 후 서버를 재시작하세요.
+    </p>
+  </div>
+  {% endif %}
+</div>
+
+<footer>대구 이벤트 교통 혼잡 예측 서비스</footer>
+
+<script>
+function filterTab(category, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  document.querySelectorAll('#cardGrid .card').forEach(card => {
+    if (category === 'all' || card.dataset.category === category) {
+      card.classList.remove('hidden');
+    } else {
+      card.classList.add('hidden');
+    }
+  });
+}
+</script>
+</body>
+</html>

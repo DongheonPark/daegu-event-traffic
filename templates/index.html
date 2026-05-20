@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>대구 행사 혼잡 — 내 경로 확인</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; background: #f1f5f9; color: #1e293b; font-size: 16px; }
+    header { background: linear-gradient(135deg, #1e3a5f, #2563eb); color: #fff; padding: 36px 40px; }
+    header h1 { font-size: 1.6rem; font-weight: 700; }
+    header p { margin-top: 8px; opacity: .85; font-size: .95rem; }
+    .container { max-width: 720px; margin: 0 auto; padding: 28px 20px; }
+
+    .form-card { background: #fff; border-radius: 16px; padding: 28px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+    .form-card h2 { font-size: 1.15rem; margin-bottom: 18px; color: #1e293b; }
+    .field { margin-bottom: 16px; position: relative; }
+    .field label { display: block; font-size: .82rem; font-weight: 700; color: #64748b; margin-bottom: 6px; letter-spacing: .02em; }
+    .field input[type="text"], .field input[type="datetime-local"] {
+      width: 100%; padding: 12px 14px; border: 1.5px solid #e2e8f0; border-radius: 8px;
+      font-size: 1rem; font-family: inherit; color: #1e293b; transition: border-color .15s;
+    }
+    .field input[type="text"]:focus, .field input[type="datetime-local"]:focus { outline: none; border-color: #2563eb; }
+
+    .dropdown { position: absolute; top: 100%; left: 0; right: 0; z-index: 30; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; max-height: 260px; overflow-y: auto; margin-top: 4px; box-shadow: 0 4px 12px rgba(0,0,0,.08); display: none; }
+    .dropdown.show { display: block; }
+    .dd-item { padding: 10px 14px; cursor: pointer; display: flex; align-items: center; gap: 10px; }
+    .dd-item:hover, .dd-item.active { background: #f1f5f9; }
+    .dd-icon { font-size: 1rem; flex: 0 0 22px; text-align: center; }
+    .dd-name { font-weight: 600; color: #1e293b; }
+    .dd-meta { font-size: .76rem; color: #94a3b8; margin-left: auto; }
+    .dd-empty { padding: 16px; text-align: center; color: #94a3b8; font-size: .9rem; }
+    .dd-section { padding: 6px 14px; font-size: .72rem; color: #94a3b8; font-weight: 700; background: #f8fafc; border-top: 1px solid #f1f5f9; }
+    .dd-section:first-child { border-top: none; }
+    .dd-loading { padding: 8px 14px; font-size: .78rem; color: #94a3b8; }
+
+    .time-toggle { display: flex; gap: 8px; margin-bottom: 10px; }
+    .time-btn { flex: 1; padding: 10px; border: 1.5px solid #e2e8f0; border-radius: 8px; background: #fff; color: #64748b; cursor: pointer; font-size: .92rem; font-weight: 600; font-family: inherit; transition: all .15s; }
+    .time-btn:hover { border-color: #cbd5e1; }
+    .time-btn.active { border-color: #2563eb; background: #eff6ff; color: #2563eb; }
+
+    .submit-btn { width: 100%; padding: 14px; background: #2563eb; color: #fff; border: none; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; font-family: inherit; transition: background .15s; margin-top: 8px; }
+    .submit-btn:hover { background: #1d4ed8; }
+
+    .today-section { margin-top: 32px; }
+    .section-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 14px; color: #1e293b; display: flex; align-items: baseline; gap: 8px; }
+    .section-title .count { font-size: .82rem; color: #94a3b8; font-weight: 500; }
+    .event-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+    .event-card { background: #fff; border-radius: 12px; padding: 16px; cursor: pointer; border-left: 3px solid #2563eb; transition: all .15s; }
+    .event-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,.08); transform: translateY(-2px); }
+    .event-card[data-category="kbo"] { border-left-color: #2563eb; }
+    .event-card[data-category="festival"] { border-left-color: #f59e0b; }
+    .event-card .name { font-weight: 700; font-size: .95rem; margin-bottom: 6px; line-height: 1.4; }
+    .event-card .meta { font-size: .82rem; color: #64748b; line-height: 1.7; }
+
+    .empty-today { color: #94a3b8; text-align: center; padding: 20px; font-size: .9rem; }
+
+    .notice-section { margin-top: 28px; }
+    .notice-card {
+      background: #fffbeb; border: 1px solid #fde68a; border-left: 4px solid #f59e0b;
+      border-radius: 10px; padding: 14px 16px; margin-bottom: 12px;
+    }
+    .notice-card .n-head {
+      display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+      font-weight: 700; font-size: .92rem; color: #92400e; margin-bottom: 8px;
+    }
+    .notice-card .n-head .n-venue { font-size: .78rem; color: #b45309; font-weight: 500; }
+    .notice-card .n-ai {
+      font-size: .68rem; background: #f59e0b; color: #fff;
+      padding: 1px 7px; border-radius: 999px; font-weight: 700;
+    }
+    .notice-card .n-general {
+      font-size: .9rem; color: #1e293b; line-height: 1.6; font-weight: 600;
+      padding: 8px 10px; background: #fff; border-radius: 6px;
+    }
+    .notice-card .n-sub {
+      display: flex; flex-direction: column; gap: 4px; margin-top: 8px;
+    }
+    .notice-card .n-sub div {
+      font-size: .8rem; color: #475569; line-height: 1.5;
+    }
+    .notice-card .n-sub .n-label {
+      display: inline-block; font-weight: 700; color: #b45309;
+      min-width: 58px;
+    }
+
+    footer { text-align: center; padding: 28px; color: #94a3b8; font-size: .82rem; }
+    footer a { color: #94a3b8; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>🚦 내 경로가 행사 혼잡 영향권인지 확인하기</h1>
+  <p>출발지와 목적지를 입력하면, 오늘 행사로 인한 혼잡 영향이 있는지 알려드립니다.</p>
+</header>
+
+<div class="container">
+  <div class="form-card">
+    <h2>📍 경로 입력</h2>
+
+    <div class="field">
+      <label for="from-input">출발지</label>
+      <input type="text" id="from-input" autocomplete="off"
+             placeholder="역명·행사장·장소를 입력하세요 (예: 반월당, 동성로)">
+      <div class="dropdown" id="from-dd"></div>
+    </div>
+
+    <div class="field">
+      <label for="to-input">목적지</label>
+      <input type="text" id="to-input" autocomplete="off"
+             placeholder="역명·행사장·장소를 입력하세요 (예: 수성알파시티, 삼성라이온즈파크)">
+      <div class="dropdown" id="to-dd"></div>
+    </div>
+
+    <div class="field">
+      <label>이동 시간</label>
+      <div class="time-toggle">
+        <button type="button" class="time-btn active" id="time-now">지금 출발</button>
+        <button type="button" class="time-btn" id="time-pick">시간 선택</button>
+      </div>
+      <input type="datetime-local" id="time-input" style="display:none">
+    </div>
+
+    <button class="submit-btn" id="submit-btn">혼잡 영향 확인</button>
+  </div>
+
+  {% set notices = today_events | selectattr('notice_general') | list %}
+  {% if notices %}
+  <div class="notice-section">
+    <div class="section-title">
+      📢 주요 공지사항
+      <span class="count">오늘 행사 교통 안내</span>
+    </div>
+    {% for e in notices %}
+    <div class="notice-card">
+      <div class="n-head">
+        {{ e.name }}
+        <span class="n-venue">📍 {{ e.venue }} · {{ e.start }}:00~{{ e.end }}:00</span>
+        {% if e.notice_by_ai %}<span class="n-ai">AI 자동 생성</span>{% endif %}
+      </div>
+      <div class="n-general">{{ e.notice_general }}</div>
+      {% if e.notice_arrival or e.notice_departure %}
+      <div class="n-sub">
+        {% if e.notice_arrival %}<div><span class="n-label">입장</span>{{ e.notice_arrival }}</div>{% endif %}
+        {% if e.notice_departure %}<div><span class="n-label">퇴장</span>{{ e.notice_departure }}</div>{% endif %}
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="today-section">
+    <div class="section-title">
+      🎯 오늘의 행사
+      <span class="count">{% if today_events %}{{ today_events | length }}건{% else %}0건{% endif %}</span>
+    </div>
+    {% if today_events %}
+    <div class="event-grid">
+      {% for e in today_events %}
+      <div class="event-card" data-category="{{ e.category }}"
+           data-venue="{{ e.venue }}" onclick="selectVenueAsDestination(this)">
+        <div class="name">{{ e.name }}</div>
+        <div class="meta">
+          📍 {{ e.venue }}<br>
+          🕐 {{ e.start }}:00 시작<br>
+          👥 {{ "{:,}".format(e.visitors) }}명 예상
+        </div>
+        {% if e.access_label %}
+        <div style="margin-top:8px">
+          <span style="display:inline-block;background:{{ e.access_color }}18;color:{{ e.access_color }};font-size:.75rem;font-weight:700;padding:3px 9px;border-radius:999px">{{ e.access_label }}</span>
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-today">오늘 등록된 행사가 없습니다.</div>
+    {% endif %}
+  </div>
+</div>
+
+<footer>
+  대구 이벤트 교통 혼잡 예측 서비스 ·
+  <a href="/admin">관리자 패널</a> ·
+  <a href="/subway">지하철 노선도</a>
+</footer>
+
+<script>
+// 지오코딩은 서버(/api/geocode)를 통해 OSM Nominatim 사용 — same-origin이라 ORB·CORS 문제 없음.
+let allPlaces = [];
+fetch('/api/places').then(r => r.json()).then(data => { allPlaces = data; });
+
+let geocodeReady = true;  // 별도 SDK 초기화 불필요
+
+function searchGeocode(query, callback) {
+  if (query.length < 2) { callback([]); return; }
+  fetch('/api/geocode?q=' + encodeURIComponent(query))
+    .then(r => r.json())
+    .then(results => callback(results || []))
+    .catch(err => {
+      console.warn('[Geocode] 실패:', err);
+      callback([]);
+    });
+}
+
+function setupAutocomplete(inputEl, ddEl) {
+  let activeIdx = -1;
+  let combined = [];
+  let kakaoTimer = null;
+
+  function iconFor(kind) {
+    return kind === 'station' ? '🚇' :
+           kind === 'venue' ? '🎪' :
+           kind === 'event_venue' ? '🎯' : '📍';
+  }
+
+  function renderDropdown(localItems, geoItems, geoSearchDone) {
+    combined = [...localItems, ...geoItems];
+    let html = '';
+    if (localItems.length) {
+      html += '<div class="dd-section">🚇 역 · 행사장</div>';
+      html += localItems.map((p, i) => {
+        let meta = p.line || '';
+        if (p.kind === 'event_venue') {
+          const dt = p.event_date ? `📅 ${p.event_date} ` : '';
+          meta = `${dt}${p.event_name || ''}`;
+        }
+        return `<div class="dd-item" data-idx="${i}">
+          <span class="dd-icon">${iconFor(p.kind)}</span>
+          <span class="dd-name">${p.name}</span>
+          <span class="dd-meta">${meta}</span>
+        </div>`;
+      }).join('');
+    }
+    if (geoItems.length) {
+      html += '<div class="dd-section">📍 장소 검색</div>';
+      html += geoItems.map((p, i) => `
+        <div class="dd-item" data-idx="${localItems.length + i}">
+          <span class="dd-icon">📍</span>
+          <span class="dd-name">${p.name}</span>
+          <span class="dd-meta">${p.line}</span>
+        </div>`).join('');
+    }
+    if (!geoSearchDone && inputEl.value.trim().length >= 2) {
+      html += '<div class="dd-loading">장소 검색 중…</div>';
+    }
+    if (!html) {
+      html = '<div class="dd-empty">검색 결과 없음</div>';
+    }
+    ddEl.innerHTML = html;
+    ddEl.classList.add('show');
+    activeIdx = -1;
+
+    ddEl.querySelectorAll('.dd-item').forEach(item => {
+      item.addEventListener('mousedown', e => {
+        e.preventDefault();
+        selectPlace(parseInt(item.dataset.idx));
+      });
+    });
+  }
+
+  inputEl.addEventListener('input', () => {
+    const q = inputEl.value.trim();
+    if (!q) { ddEl.classList.remove('show'); return; }
+
+    // 로컬 매칭 즉시 표시 (역 + 행사장)
+    const local = allPlaces
+      .filter(p => p.name.toLowerCase().includes(q.toLowerCase()))
+      .slice(0, 6);
+
+    renderDropdown(local, [], q.length < 2);  // 짧은 입력은 검색 안 함
+
+    // 외부 지오코딩 결과 debounce 후 추가
+    clearTimeout(kakaoTimer);
+    if (q.length >= 2) {
+      kakaoTimer = setTimeout(() => {
+        searchGeocode(q, geoResults => {
+          if (inputEl.value.trim() !== q) return;  // 입력이 바뀌었으면 무시
+          const localNames = new Set(local.map(p => p.name));
+          const dedup = geoResults.filter(k => !localNames.has(k.name));
+          renderDropdown(local, dedup, true);  // 검색 완료
+        });
+      }, 350);
+    }
+  });
+
+  function selectPlace(idx) {
+    const p = combined[idx];
+    if (!p) return;
+    inputEl.value = p.name;
+    inputEl.dataset.lat = p.lat;
+    inputEl.dataset.lon = p.lon;
+    inputEl.dataset.kind = p.kind;
+    ddEl.classList.remove('show');
+  }
+
+  inputEl.addEventListener('keydown', e => {
+    if (!ddEl.classList.contains('show')) return;
+    const items = ddEl.querySelectorAll('.dd-item');
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      activeIdx = (activeIdx + 1) % items.length;
+      items.forEach((it, i) => it.classList.toggle('active', i === activeIdx));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      activeIdx = (activeIdx - 1 + items.length) % items.length;
+      items.forEach((it, i) => it.classList.toggle('active', i === activeIdx));
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (activeIdx >= 0) selectPlace(activeIdx);
+    } else if (e.key === 'Escape') {
+      ddEl.classList.remove('show');
+    }
+  });
+
+  inputEl.addEventListener('blur', () => {
+    setTimeout(() => ddEl.classList.remove('show'), 150);
+  });
+}
+
+setupAutocomplete(document.getElementById('from-input'), document.getElementById('from-dd'));
+setupAutocomplete(document.getElementById('to-input'), document.getElementById('to-dd'));
+
+const tNow = document.getElementById('time-now');
+const tPick = document.getElementById('time-pick');
+const tInput = document.getElementById('time-input');
+tNow.addEventListener('click', () => {
+  tNow.classList.add('active'); tPick.classList.remove('active');
+  tInput.style.display = 'none';
+});
+tPick.addEventListener('click', () => {
+  tPick.classList.add('active'); tNow.classList.remove('active');
+  tInput.style.display = 'block';
+  const d = new Date(Date.now() + 60 * 60 * 1000);
+  d.setMinutes(Math.ceil(d.getMinutes() / 10) * 10);
+  d.setSeconds(0); d.setMilliseconds(0);
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mi = String(d.getMinutes()).padStart(2, '0');
+  tInput.value = `${yyyy}-${mm}-${dd}T${hh}:${mi}`;
+  tInput.focus();
+});
+
+function selectVenueAsDestination(card) {
+  const venue = card.dataset.venue;
+  const match = allPlaces.find(p => p.name === venue || p.alias_of === venue);
+  if (match) {
+    const to = document.getElementById('to-input');
+    to.value = match.name;
+    to.dataset.lat = match.lat;
+    to.dataset.lon = match.lon;
+    to.dataset.kind = match.kind;
+    to.focus();
+  }
+}
+
+document.getElementById('submit-btn').addEventListener('click', () => {
+  const from = document.getElementById('from-input');
+  const to = document.getElementById('to-input');
+  if (!from.value.trim() || !to.value.trim()) {
+    alert('출발지와 목적지를 모두 입력해주세요.');
+    return;
+  }
+  const params = new URLSearchParams({
+    from: from.value,
+    from_lat: from.dataset.lat || '',
+    from_lon: from.dataset.lon || '',
+    to: to.value,
+    to_lat: to.dataset.lat || '',
+    to_lon: to.dataset.lon || '',
+    time: tNow.classList.contains('active') ? 'now' : tInput.value,
+  });
+  window.location = '/check?' + params.toString();
+});
+</script>
+</body>
+</html>

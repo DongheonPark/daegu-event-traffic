@@ -1,0 +1,31 @@
+# ===== 보안 — 절대 커밋 금지 =====
+서버시작.command
+.env
+*.key
+
+# ===== macOS · 에디터 · 파이썬 부산물 =====
+.DS_Store
+**/.DS_Store
+__pycache__/
+*.pyc
+*.pyo
+.claude/
+
+# ===== 런타임 생성물 =====
+report.html
+*.tmp
+ai_cache.json.tmp
+
+# ===== 개발 · 분석 산출물 (앱 실행에 불필요) =====
+문서/
+통계/
+analyze_festival_dual.py
+analyze_festival_pattern.py
+visitkorea_datalab.py
+fetch_realtime.py
+
+# ===== 대용량 원본 데이터 (앱이 사용하지 않음) =====
+# 필요한 3개 파일은 이미 csv/ 루트로 이동 완료
+csv/05:15/
+csv/2025년 지역축제 개최계획 현황(0321).xlsx
+csv/2026년 지역축제 개최 계획 현황(공개용).xlsx

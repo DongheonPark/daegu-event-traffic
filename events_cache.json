@@ -1,0 +1,2330 @@
+{
+  "cached_at": "2026-05-20T15:32:01.237794",
+  "events": [
+    {
+      "name": "삼성 vs KT",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 10000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-05-20",
+      "day_type": "평일",
+      "start_time": 18,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "삼성 vs KT",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 10000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-05-21",
+      "day_type": "평일",
+      "start_time": 18,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "삼성 vs 두산",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 14000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-05-29",
+      "day_type": "평일",
+      "start_time": 18,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "동성로 축제",
+      "venue": "동성로",
+      "category": "festival",
+      "location_coords": [
+        35.8696,
+        128.5961
+      ],
+      "nearby_stations": [
+        "반월당",
+        "중앙로"
+      ],
+      "line": "1·2호선 반월당",
+      "expected_visitors": 25333,
+      "visitors_source": "official_actual_2026",
+      "event_date": "2026-05-29",
+      "day_type": "평일",
+      "start_time": 14,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.46,
+        "bus": 0.2,
+        "car": 0.24,
+        "other": 0.1
+      },
+      "access_type": "subway",
+      "organizer": "",
+      "organizer_contact": "",
+      "description": "",
+      "schedule": [],
+      "notices": [],
+      "website": "",
+      "source": "curated_2026"
+    },
+    {
+      "name": "2026 대구가톨릭대학교 대동제",
+      "venue": "동성로",
+      "category": "festival",
+      "location_coords": [
+        35.8696,
+        128.5961
+      ],
+      "nearby_stations": [
+        "반월당",
+        "중앙로"
+      ],
+      "line": "1·2호선 반월당",
+      "expected_visitors": 20000,
+      "visitors_source": "venue_capacity",
+      "event_date": "2026-05-29",
+      "day_type": "평일",
+      "start_time": 14,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.46,
+        "bus": 0.2,
+        "car": 0.24,
+        "other": 0.1
+      },
+      "access_type": "subway",
+      "organizer": "",
+      "organizer_contact": "",
+      "description": "",
+      "schedule": [],
+      "notices": [],
+      "website": "",
+      "source": "daeguwhere",
+      "source_url": "https://daeguwhere.com/events/2026-%eb%8c%80%ea%b5%ac%ea%b0%80%ed%86%a8%eb%a6%ad%eb%8c%80%ed%95%99%ea%b5%90-%eb%8c%80%eb%8f%99%ec%a0%9c/"
+    },
+    {
+      "name": "삼성 vs 두산",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 19000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-05-30",
+      "day_type": "토요일",
+      "start_time": 14,
+      "end_time": 18,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "삼성 vs 두산",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 17000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-05-31",
+      "day_type": "일요일",
+      "start_time": 14,
+      "end_time": 18,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "삼성 vs NC",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 10000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-06-02",
+      "day_type": "평일",
+      "start_time": 18,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "삼성 vs NC",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 10000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-06-03",
+      "day_type": "평일",
+      "start_time": 17,
+      "end_time": 21,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "삼성 vs NC",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 10000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-06-04",
+      "day_type": "평일",
+      "start_time": 18,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "삼성 vs SSG",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 14000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-06-12",
+      "day_type": "평일",
+      "start_time": 18,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "삼성 vs SSG",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 19000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-06-13",
+      "day_type": "토요일",
+      "start_time": 17,
+      "end_time": 21,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "동대구 스트릿 페스타",
+      "venue": "동성로",
+      "category": "festival",
+      "location_coords": [
+        35.8696,
+        128.5961
+      ],
+      "nearby_stations": [
+        "반월당",
+        "중앙로"
+      ],
+      "line": "1·2호선 반월당",
+      "expected_visitors": 20000,
+      "visitors_source": "venue_capacity",
+      "event_date": "2026-06-13",
+      "day_type": "토요일",
+      "start_time": 16,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.46,
+        "bus": 0.2,
+        "car": 0.24,
+        "other": 0.1
+      },
+      "access_type": "subway",
+      "organizer": "",
+      "organizer_contact": "",
+      "description": "",
+      "schedule": [],
+      "notices": [],
+      "website": "",
+      "source": "curated_2026"
+    },
+    {
+      "name": "삼성 vs SSG",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 17000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-06-14",
+      "day_type": "일요일",
+      "start_time": 17,
+      "end_time": 21,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "삼성 vs 키움",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 10000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-06-16",
+      "day_type": "평일",
+      "start_time": 18,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "삼성 vs 키움",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 10000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-06-17",
+      "day_type": "평일",
+      "start_time": 18,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "삼성 vs 키움",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 10000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-06-18",
+      "day_type": "평일",
+      "start_time": 18,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "대구데이 페스티벌",
+      "venue": "동성로",
+      "category": "festival",
+      "location_coords": [
+        35.8696,
+        128.5961
+      ],
+      "nearby_stations": [
+        "반월당",
+        "중앙로"
+      ],
+      "line": "1·2호선 반월당",
+      "expected_visitors": 20000,
+      "visitors_source": "venue_capacity",
+      "event_date": "2026-06-20",
+      "day_type": "토요일",
+      "start_time": 14,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.46,
+        "bus": 0.2,
+        "car": 0.24,
+        "other": 0.1
+      },
+      "access_type": "subway",
+      "organizer": "",
+      "organizer_contact": "",
+      "description": "",
+      "schedule": [],
+      "notices": [],
+      "website": "",
+      "source": "curated_2026"
+    },
+    {
+      "name": "삼성 vs KT",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 14000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-06-26",
+      "day_type": "평일",
+      "start_time": 18,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "삼성 vs KT",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 19000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-06-27",
+      "day_type": "토요일",
+      "start_time": 17,
+      "end_time": 21,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "삼성 vs KT",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 17000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-06-28",
+      "day_type": "일요일",
+      "start_time": 17,
+      "end_time": 21,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "대구치맥페스티벌",
+      "venue": "두류공원",
+      "category": "festival",
+      "location_coords": [
+        35.8576,
+        128.556
+      ],
+      "nearby_stations": [
+        "두류"
+      ],
+      "line": "2호선 두류",
+      "expected_visitors": 155200,
+      "visitors_source": "official_actual_2025",
+      "event_date": "2026-07-01",
+      "day_type": "평일",
+      "start_time": 14,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.32,
+        "bus": 0.25,
+        "car": 0.33,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "",
+      "organizer_contact": "",
+      "description": "",
+      "schedule": [],
+      "notices": [],
+      "website": "",
+      "source": "daeguwhere",
+      "source_url": "https://daeguwhere.com/events/%eb%8c%80%ea%b5%ac%ec%b9%98%eb%a7%a5%ed%8e%98%ec%8a%a4%ed%8b%b0%eb%b2%8c/"
+    },
+    {
+      "name": "삼성 vs LG",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 10000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-07-07",
+      "day_type": "평일",
+      "start_time": 18,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "삼성 vs LG",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 10000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-07-08",
+      "day_type": "평일",
+      "start_time": 18,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "삼성 vs LG",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 10000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-07-09",
+      "day_type": "평일",
+      "start_time": 18,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "삼성 vs 롯데",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 10000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-07-16",
+      "day_type": "평일",
+      "start_time": 18,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "삼성 vs 롯데",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 14000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-07-17",
+      "day_type": "평일",
+      "start_time": 18,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "삼성 vs 롯데",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 19000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-07-18",
+      "day_type": "토요일",
+      "start_time": 18,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "삼성 vs 롯데",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 17000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-07-19",
+      "day_type": "일요일",
+      "start_time": 18,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "삼성 vs KIA",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 10000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-07-28",
+      "day_type": "평일",
+      "start_time": 18,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "삼성 vs KIA",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 10000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-07-29",
+      "day_type": "평일",
+      "start_time": 18,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "삼성 vs KIA",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 10000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-07-30",
+      "day_type": "평일",
+      "start_time": 18,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "삼성 vs 한화",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 10000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-08-04",
+      "day_type": "평일",
+      "start_time": 18,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "삼성 vs 한화",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 10000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-08-05",
+      "day_type": "평일",
+      "start_time": 18,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "삼성 vs 한화",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 10000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-08-06",
+      "day_type": "평일",
+      "start_time": 18,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "삼성 vs 두산",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 14000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-08-07",
+      "day_type": "평일",
+      "start_time": 18,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "삼성 vs 두산",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 19000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-08-08",
+      "day_type": "토요일",
+      "start_time": 18,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "삼성 vs 두산",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 17000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-08-09",
+      "day_type": "일요일",
+      "start_time": 18,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "삼성 vs 한화",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 14000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-08-14",
+      "day_type": "평일",
+      "start_time": 18,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "삼성 vs 한화",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 19000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-08-15",
+      "day_type": "토요일",
+      "start_time": 18,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "광복절 경축 음악회",
+      "venue": "두류공원",
+      "category": "festival",
+      "location_coords": [
+        35.8576,
+        128.556
+      ],
+      "nearby_stations": [
+        "두류"
+      ],
+      "line": "2호선 두류",
+      "expected_visitors": 30000,
+      "visitors_source": "venue_capacity",
+      "event_date": "2026-08-15",
+      "day_type": "토요일",
+      "start_time": 19,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.32,
+        "bus": 0.25,
+        "car": 0.33,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "",
+      "organizer_contact": "",
+      "description": "",
+      "schedule": [],
+      "notices": [],
+      "website": "",
+      "source": "curated_2026"
+    },
+    {
+      "name": "삼성 vs 한화",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 17000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-08-16",
+      "day_type": "일요일",
+      "start_time": 18,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "삼성 vs SSG",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 10000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-08-18",
+      "day_type": "평일",
+      "start_time": 18,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "삼성 vs SSG",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 10000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-08-19",
+      "day_type": "평일",
+      "start_time": 18,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "삼성 vs SSG",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 10000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-08-20",
+      "day_type": "평일",
+      "start_time": 18,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "2026 대구세계마스터즈육상경기대회",
+      "venue": "동성로",
+      "category": "festival",
+      "location_coords": [
+        35.8696,
+        128.5961
+      ],
+      "nearby_stations": [
+        "반월당",
+        "중앙로"
+      ],
+      "line": "1·2호선 반월당",
+      "expected_visitors": 20000,
+      "visitors_source": "venue_capacity",
+      "event_date": "2026-08-22",
+      "day_type": "토요일",
+      "start_time": 14,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.46,
+        "bus": 0.2,
+        "car": 0.24,
+        "other": 0.1
+      },
+      "access_type": "subway",
+      "organizer": "",
+      "organizer_contact": "",
+      "description": "",
+      "schedule": [],
+      "notices": [],
+      "website": "",
+      "source": "daeguwhere",
+      "source_url": "https://daeguwhere.com/events/2026-%eb%8c%80%ea%b5%ac%ec%84%b8%ea%b3%84%eb%a7%88%ec%8a%a4%ed%84%b0%ec%a6%88%ec%9c%a1%ec%83%81%ea%b2%bd%ea%b8%b0%eb%8c%80%ed%9a%8c/"
+    },
+    {
+      "name": "삼성 vs KT",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 14000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-08-28",
+      "day_type": "평일",
+      "start_time": 18,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "삼성 vs KT",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 19000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-08-29",
+      "day_type": "토요일",
+      "start_time": 18,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "삼성 vs KT",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 17000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-08-30",
+      "day_type": "일요일",
+      "start_time": 18,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "삼성 vs 롯데",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 10000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-09-01",
+      "day_type": "평일",
+      "start_time": 18,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "삼성 vs 롯데",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 10000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-09-02",
+      "day_type": "평일",
+      "start_time": 18,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "삼성 vs 롯데",
+      "venue": "대구삼성라이온즈파크",
+      "category": "kbo",
+      "location_coords": [
+        35.8408,
+        128.6814
+      ],
+      "nearby_stations": [
+        "수성알파시티"
+      ],
+      "line": "2호선 수성알파시티",
+      "expected_visitors": 10000,
+      "visitors_source": "kbo_weekday",
+      "event_date": "2026-09-03",
+      "day_type": "평일",
+      "start_time": 18,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.17,
+        "bus": 0.16,
+        "car": 0.57,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "삼성라이온즈",
+      "organizer_contact": "",
+      "description": "2026 KBO 리그 삼성라이온즈 홈경기",
+      "schedule": [],
+      "notices": [
+        {
+          "title": "주차 안내",
+          "body": "경기 당일 주차 혼잡 예상. 2호선 이용 권장."
+        }
+      ],
+      "website": ""
+    },
+    {
+      "name": "대한민국 국제물주간",
+      "venue": "엑스코",
+      "category": "festival",
+      "location_coords": [
+        35.9077,
+        128.6125
+      ],
+      "nearby_stations": [],
+      "line": "지하철 미접근 — 시내버스 이용",
+      "expected_visitors": 30000,
+      "visitors_source": "venue_capacity",
+      "event_date": "2026-09-09",
+      "day_type": "평일",
+      "start_time": 10,
+      "end_time": 18,
+      "modal_split": {
+        "subway": 0.05,
+        "bus": 0.3,
+        "car": 0.55,
+        "other": 0.1
+      },
+      "access_type": "bus",
+      "organizer": "",
+      "organizer_contact": "",
+      "description": "",
+      "schedule": [],
+      "notices": [],
+      "website": "",
+      "source": "curated_2026"
+    },
+    {
+      "name": "대구 경향하우징페어",
+      "venue": "엑스코",
+      "category": "festival",
+      "location_coords": [
+        35.9077,
+        128.6125
+      ],
+      "nearby_stations": [],
+      "line": "지하철 미접근 — 시내버스 이용",
+      "expected_visitors": 30000,
+      "visitors_source": "venue_capacity",
+      "event_date": "2026-09-10",
+      "day_type": "평일",
+      "start_time": 10,
+      "end_time": 18,
+      "modal_split": {
+        "subway": 0.05,
+        "bus": 0.3,
+        "car": 0.55,
+        "other": 0.1
+      },
+      "access_type": "bus",
+      "organizer": "",
+      "organizer_contact": "",
+      "description": "",
+      "schedule": [],
+      "notices": [],
+      "website": "",
+      "source": "curated_2026"
+    },
+    {
+      "name": "대한민국불교문화엑스포",
+      "venue": "엑스코",
+      "category": "festival",
+      "location_coords": [
+        35.9077,
+        128.6125
+      ],
+      "nearby_stations": [],
+      "line": "지하철 미접근 — 시내버스 이용",
+      "expected_visitors": 30000,
+      "visitors_source": "venue_capacity",
+      "event_date": "2026-09-11",
+      "day_type": "평일",
+      "start_time": 10,
+      "end_time": 18,
+      "modal_split": {
+        "subway": 0.05,
+        "bus": 0.3,
+        "car": 0.55,
+        "other": 0.1
+      },
+      "access_type": "bus",
+      "organizer": "",
+      "organizer_contact": "",
+      "description": "",
+      "schedule": [],
+      "notices": [],
+      "website": "",
+      "source": "curated_2026"
+    },
+    {
+      "name": "남구청년예술제",
+      "venue": "앞산",
+      "category": "festival",
+      "location_coords": [
+        35.839,
+        128.5814
+      ],
+      "nearby_stations": [
+        "안지랑"
+      ],
+      "line": "1호선 안지랑",
+      "expected_visitors": 25000,
+      "visitors_source": "venue_capacity",
+      "event_date": "2026-09-25",
+      "day_type": "평일",
+      "start_time": 16,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.03,
+        "bus": 0.17,
+        "car": 0.7,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "",
+      "organizer_contact": "",
+      "description": "",
+      "schedule": [],
+      "notices": [],
+      "website": "",
+      "source": "curated_2026"
+    },
+    {
+      "name": "수성못페스티벌",
+      "venue": "수성못",
+      "category": "festival",
+      "location_coords": [
+        35.8326,
+        128.6217
+      ],
+      "nearby_stations": [
+        "수성못",
+        "황금"
+      ],
+      "line": "3호선 수성못",
+      "expected_visitors": 80000,
+      "visitors_source": "official_actual_2025",
+      "event_date": "2026-09-26",
+      "day_type": "토요일",
+      "start_time": 14,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.18,
+        "bus": 0.22,
+        "car": 0.5,
+        "other": 0.1
+      },
+      "access_type": "mixed",
+      "organizer": "",
+      "organizer_contact": "",
+      "description": "",
+      "schedule": [],
+      "notices": [],
+      "website": "",
+      "source": "curated_2026"
+    },
+    {
+      "name": "금호강 바람소리길 축제",
+      "venue": "금호강",
+      "category": "festival",
+      "location_coords": [
+        35.8865,
+        128.609
+      ],
+      "nearby_stations": [],
+      "line": "지하철 미접근 — 시내버스 이용 권장",
+      "expected_visitors": 42500,
+      "visitors_source": "official_actual_2026",
+      "event_date": "2026-09-27",
+      "day_type": "일요일",
+      "start_time": 11,
+      "end_time": 21,
+      "modal_split": {
+        "subway": 0.05,
+        "bus": 0.25,
+        "car": 0.6,
+        "other": 0.1
+      },
+      "access_type": "bus",
+      "organizer": "",
+      "organizer_contact": "",
+      "description": "",
+      "schedule": [],
+      "notices": [],
+      "website": "",
+      "source": "curated_2026"
+    },
+    {
+      "name": "대구국제식품산업전 (K-FOOD)",
+      "venue": "엑스코",
+      "category": "festival",
+      "location_coords": [
+        35.9077,
+        128.6125
+      ],
+      "nearby_stations": [],
+      "line": "지하철 미접근 — 시내버스 이용",
+      "expected_visitors": 30000,
+      "visitors_source": "venue_capacity",
+      "event_date": "2026-10-14",
+      "day_type": "평일",
+      "start_time": 10,
+      "end_time": 18,
+      "modal_split": {
+        "subway": 0.05,
+        "bus": 0.3,
+        "car": 0.55,
+        "other": 0.1
+      },
+      "access_type": "bus",
+      "organizer": "",
+      "organizer_contact": "",
+      "description": "",
+      "schedule": [],
+      "notices": [],
+      "website": "",
+      "source": "curated_2026"
+    },
+    {
+      "name": "대구 동구 어울림한마당 두두다동",
+      "venue": "동성로",
+      "category": "festival",
+      "location_coords": [
+        35.8696,
+        128.5961
+      ],
+      "nearby_stations": [
+        "반월당",
+        "중앙로"
+      ],
+      "line": "1·2호선 반월당",
+      "expected_visitors": 20000,
+      "visitors_source": "venue_capacity",
+      "event_date": "2026-10-18",
+      "day_type": "일요일",
+      "start_time": 11,
+      "end_time": 21,
+      "modal_split": {
+        "subway": 0.46,
+        "bus": 0.2,
+        "car": 0.24,
+        "other": 0.1
+      },
+      "access_type": "subway",
+      "organizer": "",
+      "organizer_contact": "",
+      "description": "",
+      "schedule": [],
+      "notices": [],
+      "website": "",
+      "source": "curated_2026"
+    },
+    {
+      "name": "대구국제미래모빌리티엑스포",
+      "venue": "엑스코",
+      "category": "festival",
+      "location_coords": [
+        35.9077,
+        128.6125
+      ],
+      "nearby_stations": [],
+      "line": "지하철 미접근 — 시내버스 이용",
+      "expected_visitors": 30000,
+      "visitors_source": "venue_capacity",
+      "event_date": "2026-10-22",
+      "day_type": "평일",
+      "start_time": 10,
+      "end_time": 18,
+      "modal_split": {
+        "subway": 0.05,
+        "bus": 0.3,
+        "car": 0.55,
+        "other": 0.1
+      },
+      "access_type": "bus",
+      "organizer": "",
+      "organizer_contact": "",
+      "description": "",
+      "schedule": [],
+      "notices": [],
+      "website": "",
+      "source": "curated_2026"
+    },
+    {
+      "name": "제6회 떡볶이 페스티벌",
+      "venue": "동성로",
+      "category": "festival",
+      "location_coords": [
+        35.8696,
+        128.5961
+      ],
+      "nearby_stations": [
+        "반월당",
+        "중앙로"
+      ],
+      "line": "1·2호선 반월당",
+      "expected_visitors": 110000,
+      "visitors_source": "official_actual_2026",
+      "event_date": "2026-10-23",
+      "day_type": "평일",
+      "start_time": 14,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.46,
+        "bus": 0.2,
+        "car": 0.24,
+        "other": 0.1
+      },
+      "access_type": "subway",
+      "organizer": "",
+      "organizer_contact": "",
+      "description": "",
+      "schedule": [],
+      "notices": [],
+      "website": "",
+      "source": "daeguwhere",
+      "source_url": "https://daeguwhere.com/events/%ec%a0%9c6%ed%9a%8c-%eb%96%a1%eb%b3%b6%ec%9d%b4-%ed%8e%98%ec%8a%a4%ed%8b%b0%eb%b2%8c/"
+    },
+    {
+      "name": "대구국제기계산업대전 (DAMEX)",
+      "venue": "엑스코",
+      "category": "festival",
+      "location_coords": [
+        35.9077,
+        128.6125
+      ],
+      "nearby_stations": [],
+      "line": "지하철 미접근 — 시내버스 이용",
+      "expected_visitors": 30000,
+      "visitors_source": "venue_capacity",
+      "event_date": "2026-11-17",
+      "day_type": "평일",
+      "start_time": 10,
+      "end_time": 18,
+      "modal_split": {
+        "subway": 0.05,
+        "bus": 0.3,
+        "car": 0.55,
+        "other": 0.1
+      },
+      "access_type": "bus",
+      "organizer": "",
+      "organizer_contact": "",
+      "description": "",
+      "schedule": [],
+      "notices": [],
+      "website": "",
+      "source": "curated_2026"
+    },
+    {
+      "name": "대구 크리스마스 페어",
+      "venue": "동성로",
+      "category": "festival",
+      "location_coords": [
+        35.8696,
+        128.5961
+      ],
+      "nearby_stations": [
+        "반월당",
+        "중앙로"
+      ],
+      "line": "1·2호선 반월당",
+      "expected_visitors": 20000,
+      "visitors_source": "venue_capacity",
+      "event_date": "2026-11-27",
+      "day_type": "평일",
+      "start_time": 14,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.46,
+        "bus": 0.2,
+        "car": 0.24,
+        "other": 0.1
+      },
+      "access_type": "subway",
+      "organizer": "",
+      "organizer_contact": "",
+      "description": "",
+      "schedule": [],
+      "notices": [],
+      "website": "",
+      "source": "curated_2026"
+    },
+    {
+      "name": "크리스마스 마켓",
+      "venue": "동성로",
+      "category": "festival",
+      "location_coords": [
+        35.8696,
+        128.5961
+      ],
+      "nearby_stations": [
+        "반월당",
+        "중앙로"
+      ],
+      "line": "1·2호선 반월당",
+      "expected_visitors": 20000,
+      "visitors_source": "venue_capacity",
+      "event_date": "2026-12-20",
+      "day_type": "일요일",
+      "start_time": 14,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.46,
+        "bus": 0.2,
+        "car": 0.24,
+        "other": 0.1
+      },
+      "access_type": "subway",
+      "organizer": "",
+      "organizer_contact": "",
+      "description": "",
+      "schedule": [],
+      "notices": [],
+      "website": "",
+      "source": "curated_2026"
+    }
+  ]
+}

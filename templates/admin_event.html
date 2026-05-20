@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>운영기관 대시보드 · {{ event.name }}</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; background: #f1f5f9; color: #1e293b; font-size: 15px; }
+    header { background: linear-gradient(135deg, #1e3a5f, #2563eb); color: #fff; padding: 28px 40px; }
+    header .breadcrumb { font-size: .82rem; color: #bfdbfe; margin-bottom: 6px; }
+    header .breadcrumb a { color: #bfdbfe; text-decoration: none; }
+    header h1 { font-size: 1.5rem; font-weight: 700; color: #fff; }
+    header .sub { margin-top: 6px; color: #e0f2fe; font-size: .92rem; }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 24px 20px; }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .full { grid-column: 1 / -1; }
+
+    .card { background: #fff; border-radius: 12px; padding: 20px 24px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+    .card h2 { font-size: 1rem; font-weight: 700; color: #1e293b; margin-bottom: 12px; display: flex; align-items: baseline; gap: 8px; }
+    .card h2 .sub { font-size: .78rem; color: #94a3b8; font-weight: 500; }
+
+    .stat-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e2e8f0; font-size: .92rem; }
+    .stat-row:last-child { border-bottom: none; }
+    .stat-row .k { color: #64748b; }
+    .stat-row .v { color: #1e293b; font-weight: 600; }
+
+    .window-bar { height: 36px; background: #f8fafc; border-radius: 6px; position: relative; margin: 8px 0; overflow: hidden; border: 1px solid #e2e8f0; }
+    .window-seg { position: absolute; top: 0; bottom: 0; opacity: .85; display: flex; align-items: center; justify-content: center; font-size: .72rem; color: #fff; font-weight: 700; }
+    .window-seg.arrival { background: #f97316; }
+    .window-seg.departure { background: #ef4444; }
+    .window-seg.event { background: #2563eb; }
+    .window-labels { display: flex; justify-content: space-between; font-size: .68rem; color: #94a3b8; }
+
+    /* modal split */
+    .modal-bar { display: flex; height: 24px; border-radius: 4px; overflow: hidden; margin: 8px 0 6px; background: #f1f5f9; }
+    .modal-seg { display: flex; align-items: center; justify-content: center; font-size: .72rem; font-weight: 700; color: #fff; min-width: 24px; }
+    .modal-seg.subway { background: #2563eb; }
+    .modal-seg.bus    { background: #16a34a; }
+    .modal-seg.car    { background: #94a3b8; color: #fff; }
+    .modal-seg.other  { background: #cbd5e1; color: #1e293b; }
+
+    /* 영향권 역 */
+    .stn-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: #f8fafc; border: 1px solid #e2e8f0; font-size: .85rem; margin: 3px 6px 3px 0; color: #1e293b; }
+    .stn-line-1 { color: #dc2626; }
+    .stn-line-2 { color: #16a34a; }
+    .stn-line-3 { color: #d97706; }
+
+    /* 주차장 */
+    .park-zone { padding: 8px 12px; background: #f8fafc; border-radius: 4px; margin-bottom: 8px; font-size: .85rem; border-left: 3px solid transparent; }
+    .park-zone .label { color: #64748b; font-size: .72rem; font-weight: 700; margin-bottom: 4px; }
+    .park-zone .item { display: flex; justify-content: space-between; padding: 2px 0; color: #475569; }
+
+    .nav-back { display: inline-block; margin-top: 16px; color: #2563eb; text-decoration: none; font-size: .88rem; }
+    .nav-back:hover { text-decoration: underline; }
+
+    @media (max-width: 768px) {
+      .grid { grid-template-columns: 1fr; }
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="breadcrumb"><a href="/admin">← 관리자 패널</a></div>
+  <h1>🏢 운영기관 대시보드 · {{ event.name }}</h1>
+  <div class="sub">{{ event.event_date }} ({{ event.day_type }}) · {{ event.venue }} · 예상 관중 {{ "{:,}".format(event.expected_visitors) }}명</div>
+</header>
+
+<div class="container">
+
+  {# 1행: 핵심 정보 + 영향권 역 #}
+  <div class="grid">
+    <div class="card">
+      <h2>📅 행사 핵심 정보</h2>
+      <div class="stat-row"><span class="k">시작 시각</span><span class="v">{{ event.start_time }}:00</span></div>
+      <div class="stat-row"><span class="k">종료 시각</span><span class="v">{{ event.end_time }}:00</span></div>
+      <div class="stat-row"><span class="k">접근유형</span><span class="v">{{ access_label }}</span></div>
+      <div class="stat-row"><span class="k">출처</span><span class="v">{{ event.get('source', 'kbo/curated') }}</span></div>
+      {% set vs = event.get('visitors_source', '') %}
+      <div style="margin-top:10px;padding:10px 12px;background:#f8fafc;border-left:3px solid #64748b;
+                  border-radius:4px;font-size:.78rem;color:#475569;line-height:1.6">
+        📊 <b>방문객 산출 근거:</b><br>
+        {% if vs.startswith('official_actual') %}
+          문화체육관광부 {{ vs.split('_')[-1] }}년 지역축제 개최계획 현황 발표 방문객
+          ÷ 행사 일수 = 일평균 (행사명 부분 매칭).
+        {% elif vs == 'kbo_weekday' %}
+          KBO 삼성라이온즈 최근 시즌 요일별 평균 관중
+          (월~목 1만 / 금 1.4만 / 토 1.9만 / 일 1.7만).
+        {% else %}
+          문체부 실측 DB 매칭 실패 → 행사장 최대 수용능력 가정값.
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🚇 영향권 역
+        <span class="sub">{{ affected_stations|length }}곳</span>
+      </h2>
+      {% if affected_stations %}
+        {% for s in affected_stations %}
+          <span class="stn-pill stn-line-{{ s.line }}">
+            ● {{ s.line }}호선 · {{ s.name }}
+            <span style="color:#64748b;font-size:.78rem">({{ s.dist_m }}m)</span>
+          </span>
+        {% endfor %}
+      {% else %}
+        <p style="color:#64748b;font-size:.88rem">지하철 미접근 권역. 시내버스 위주.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  {# 2행: 시간대 윈도우 시각화 #}
+  <div class="card" style="margin-top:16px">
+    <h2>⏰ 안내요원 배치 권장 시간
+      <span class="sub">입장 / 행사 / 퇴장 윈도우</span>
+    </h2>
+    {% set total_h = 24 %}
+    <div class="window-bar">
+      <div class="window-seg arrival"
+           style="left:{{ (arrival_window[0]/total_h)*100 }}%;
+                  width:{{ ((arrival_window[1]-arrival_window[0])/total_h)*100 }}%">
+        입장
+      </div>
+      <div class="window-seg event"
+           style="left:{{ (event.start_time/total_h)*100 }}%;
+                  width:{{ ((event.end_time-event.start_time)/total_h)*100 }}%">
+        행사
+      </div>
+      <div class="window-seg departure"
+           style="left:{{ (departure_window[0]/total_h)*100 }}%;
+                  width:{{ ((departure_window[1]-departure_window[0])/total_h)*100 }}%">
+        퇴장
+      </div>
+    </div>
+    <div class="window-labels">
+      <span>0시</span><span>6시</span><span>12시</span><span>18시</span><span>24시</span>
+    </div>
+    <div style="margin-top:10px;display:flex;gap:16px;font-size:.85rem;color:#475569">
+      <span>🟠 입장 {{ "%.1f"|format(arrival_window[0]) }} ~ {{ "%.1f"|format(arrival_window[1]) }}시</span>
+      <span>🔵 행사 {{ event.start_time }} ~ {{ event.end_time }}시</span>
+      <span>🔴 퇴장 {{ "%.2f"|format(departure_window[0]) }} ~ {{ "%.1f"|format(departure_window[1]) }}시</span>
+    </div>
+  </div>
+
+  {# 영향권 지도 — 카카오맵 위에 행사장·영향권 역·반경 표시 #}
+  <div class="card" style="margin-top:16px">
+    <h2>🗺️ 영향권 지도
+      <span class="sub">카카오맵 · 행사장 + 영향권 역 + 1.5km 반경</span>
+    </h2>
+    <div id="kakaoMap" style="width:100%;height:480px;border-radius:8px;background:#f1f5f9"></div>
+    <p style="font-size:.78rem;color:#94a3b8;margin-top:10px;line-height:1.5">
+      🎪 행사장(파랑) · 🚇 영향권 역(빨강) · 🔴 핵심 500m / 🟠 확장 800m / ⚪ 보조 1.5km 반경 ·
+      <span style="color:#475569">출처: 카카오맵 + VENUE_DB + 도시철도 표준데이터</span>
+    </p>
+  </div>
+
+  <script type="text/javascript"
+          src="https://dapi.kakao.com/v2/maps/sdk.js?appkey={{ kakao_js_key }}&autoload=false&libraries=services"></script>
+  <script>
+  (function() {
+    const venueLat = {{ event.location_coords[0] }};
+    const venueLon = {{ event.location_coords[1] }};
+    const venueName = {{ event.venue|tojson }};
+    const affected = {{ affected_stations|tojson }};
+
+    function initMap() {
+      const container = document.getElementById('kakaoMap');
+      const center = new kakao.maps.LatLng(venueLat, venueLon);
+      const map = new kakao.maps.Map(container, { center: center, level: 6 });
+
+      // 행사장 마커
+      new kakao.maps.Circle({
+        center: center, radius: 12, strokeWeight: 3, strokeColor: '#1d4ed8',
+        strokeOpacity: 1, fillColor: '#3b82f6', fillOpacity: 1, map: map,
+      });
+      new kakao.maps.CustomOverlay({
+        position: center,
+        content: `<div style="background:#1d4ed8;color:#fff;padding:3px 8px;border-radius:4px;
+                              font-size:12px;font-weight:700;white-space:nowrap;transform:translate(-50%,-180%)">
+                    🎪 ${venueName}
+                  </div>`,
+        map: map,
+      });
+
+      // 영향권 반경 원
+      [
+        { r: 1500, color: '#94a3b8' },
+        { r:  800, color: '#f59e0b' },
+        { r:  500, color: '#dc2626' },
+      ].forEach(z => {
+        new kakao.maps.Circle({
+          center: center, radius: z.r, strokeWeight: 2, strokeColor: z.color,
+          strokeOpacity: 0.7, strokeStyle: 'dashed',
+          fillColor: z.color, fillOpacity: 0.05, map: map,
+        });
+      });
+
+      // 영향권 역 마커
+      fetch('/api/stations').then(r => r.json()).then(stations => {
+        const stripParen = n => (n || '').replace(/\s*\([^)]*\)\s*/g, '').trim();
+        const affectedSet = new Set(affected.map(s => stripParen(s.name)));
+        stations.forEach(s => {
+          if (!affectedSet.has(stripParen(s.name))) return;
+          const pos = new kakao.maps.LatLng(s.lat, s.lon);
+          new kakao.maps.Circle({
+            center: pos, radius: 80, strokeWeight: 2, strokeColor: '#b91c1c',
+            strokeOpacity: 1, fillColor: '#ef4444', fillOpacity: 0.6, map: map,
+          });
+          new kakao.maps.CustomOverlay({
+            position: pos,
+            content: `<div style="background:#b91c1c;color:#fff;padding:2px 7px;border-radius:4px;
+                                  font-size:11px;font-weight:700;white-space:nowrap;transform:translate(-50%,-170%)">
+                        🚇 ${s.line}호선 ${stripParen(s.name)}
+                      </div>`,
+            map: map,
+          });
+        });
+      });
+
+      // bounds — 1.5km 사방
+      const bounds = new kakao.maps.LatLngBounds();
+      const dLat = 1500 / 111000;
+      const dLon = 1500 / (111000 * Math.cos(venueLat * Math.PI / 180));
+      bounds.extend(new kakao.maps.LatLng(venueLat + dLat, venueLon));
+      bounds.extend(new kakao.maps.LatLng(venueLat - dLat, venueLon));
+      bounds.extend(new kakao.maps.LatLng(venueLat, venueLon + dLon));
+      bounds.extend(new kakao.maps.LatLng(venueLat, venueLon - dLon));
+      map.setBounds(bounds);
+    }
+
+    // SDK 로드 진단 (콘솔로 원인 파악 도움)
+    function waitAndInit(retries) {
+      if (window.kakao && window.kakao.maps) {
+        kakao.maps.load(initMap);
+      } else if (retries > 0) {
+        setTimeout(() => waitAndInit(retries - 1), 200);
+      } else {
+        const el = document.getElementById('kakaoMap');
+        el.innerHTML = `<div style="padding:24px;text-align:center;color:#dc2626;font-size:.9rem;line-height:1.7">
+          ⚠️ 카카오맵 SDK 로드 실패<br>
+          <span style="color:#64748b;font-size:.85rem">
+            카카오 디벨로퍼스에서 <code>http://localhost:5001</code> 도메인 등록이 필요할 수 있습니다.<br>
+            브라우저 콘솔(F12)에서 에러 메시지를 확인하세요.
+          </span>
+        </div>`;
+        console.error('카카오맵 SDK 로드 실패. 도메인 등록 또는 키 확인 필요.');
+      }
+    }
+    waitAndInit(25);
+  })();
+  </script>
+
+  {# 4행: 분담률 + 주차장 #}
+  <div class="grid" style="margin-top:16px">
+    <div class="card">
+      <h2>🚇 접근수단 분담률
+        <span class="sub">이동통신 + 지하철 실측 결합</span>
+      </h2>
+      {% set s = (modal.get('subway',0) * 100) | round | int %}
+      {% set b = (modal.get('bus',   0) * 100) | round | int %}
+      {% set c = (modal.get('car',   0) * 100) | round | int %}
+      {% set o = (modal.get('other', 0) * 100) | round | int %}
+      <div class="modal-bar">
+        {% if s > 0 %}<div class="modal-seg subway" style="flex:{{ s }}">{{ s }}%</div>{% endif %}
+        {% if b > 0 %}<div class="modal-seg bus" style="flex:{{ b }}">{{ b }}%</div>{% endif %}
+        {% if c > 0 %}<div class="modal-seg car" style="flex:{{ c }}">{{ c }}%</div>{% endif %}
+        {% if o > 0 %}<div class="modal-seg other" style="flex:{{ o }}">{{ o }}%</div>{% endif %}
+      </div>
+      <div style="font-size:.82rem;color:#475569;display:flex;gap:14px;margin-top:4px">
+        <span>지하철 {{ s }}%</span><span>버스 {{ b }}%</span>
+        <span>승용차 {{ c }}%</span><span>기타 {{ o }}%</span>
+      </div>
+      {% if event.get('modal_split_source') %}
+      <p style="font-size:.74rem;color:#64748b;margin-top:8px;line-height:1.55">
+        ※ {{ event.modal_split_source }}
+      </p>
+      {% endif %}
+      <p style="font-size:.72rem;color:#64748b;margin-top:6px;line-height:1.55">
+        ※ 이동통신 단일 사업자(시장 점유율 ~30%) 기준 — 상대값(어느 수단이 많이 쓰이는지)은 신뢰,
+        절대값은 ±보정 필요. 공식 도로 카운터와의 교차 검증은
+        <a href="/admin/verify" style="color:#60a5fa">/admin/verify</a> 참고.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>🅿️ 주차장 영향권
+        <span class="sub">총 {{ zones.total }}곳 (1.5km 이내)</span>
+      </h2>
+      <div class="park-zone">
+        <div class="label" style="color:#16a34a">▸ 핵심 (도보 500m)</div>
+        <div>{{ zones.core|length }}곳</div>
+      </div>
+      <div class="park-zone">
+        <div class="label" style="color:#2563eb">▸ 확장 (도보·버스 800m)</div>
+        <div>{{ zones.extended|length }}곳</div>
+      </div>
+      <div class="park-zone">
+        <div class="label" style="color:#94a3b8">▸ 보조 (버스·택시 1.5km)</div>
+        <div>{{ zones.auxiliary|length }}곳</div>
+      </div>
+      <a href="/analyze/{{ idx }}" style="color:#2563eb;font-size:.82rem">→ 주차장 상세 보기</a>
+    </div>
+  </div>
+
+  {# 도로 부하 + 교차로 첨두 (PDF 시 공식 자료) #}
+  {% if road_load or intersection_impact %}
+  <div class="card" style="margin-top:16px;border-left:4px solid #f59e0b">
+    <h2>🚗 도로·교차로 영향
+      <span class="sub">2025년 대구 교통관련 기초조사 (시 공식) 기반</span>
+    </h2>
+
+    {% if road_load %}
+    <div style="margin-top:10px;padding:12px;background:#f8fafc;border-radius:8px;border:1px solid #e2e8f0">
+      <div style="font-size:.85rem;color:#1e293b;margin-bottom:8px">
+        <b style="color:#d97706">{{ road_load.road }}</b>
+        <span style="color:#64748b;font-size:.75rem">({{ road_load.section }} · 왕복 {{ road_load.lanes }}차로)</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+        <div style="text-align:center;background:#fff;padding:10px;border-radius:4px;border:1px solid #e2e8f0">
+          <div style="font-size:.7rem;color:#64748b">평소({{ road_load.hour }}시)</div>
+          <div style="font-size:1.2rem;font-weight:700;color:#1e293b">{{ "{:,}".format(road_load.estimated) }}</div>
+          <div style="font-size:.65rem;color:#94a3b8">대/시</div>
+        </div>
+        <div style="text-align:center;background:#fff7ed;padding:10px;border-radius:4px;border:1px solid #fed7aa">
+          <div style="font-size:.7rem;color:#9a3412">행사 추가</div>
+          <div style="font-size:1.2rem;font-weight:700;color:#c2410c">+{{ "{:,}".format(road_load.event_extra) }}</div>
+          <div style="font-size:.65rem;color:#9a3412">대/시</div>
+        </div>
+        <div style="text-align:center;padding:10px;border-radius:4px;background:{% if road_load.increase_pct >= 30 %}#fee2e2{% elif road_load.increase_pct >= 15 %}#fef3c7{% else %}#dcfce7{% endif %};border:1px solid {% if road_load.increase_pct >= 30 %}#fecaca{% elif road_load.increase_pct >= 15 %}#fde68a{% else %}#bbf7d0{% endif %}">
+          <div style="font-size:.7rem;color:#475569">증가율</div>
+          <div style="font-size:1.2rem;font-weight:700;color:{% if road_load.increase_pct >= 30 %}#b91c1c{% elif road_load.increase_pct >= 15 %}#a16207{% else %}#15803d{% endif %}">+{{ road_load.increase_pct }}%</div>
+          <div style="font-size:.65rem;color:#475569">예상</div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if intersection_impact %}
+    <div style="margin-top:10px;padding:12px;background:#f8fafc;border-radius:8px;border:1px solid #e2e8f0">
+      <div style="font-size:.85rem;color:#1e293b;margin-bottom:8px">
+        <b style="color:#d97706">{{ intersection_impact.intersection }}</b>
+        <span style="color:#64748b;font-size:.75rem">(인근 교차로 · 평일 첨두율 {{ intersection_impact.baseline_pct }}%)</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div style="text-align:center;background:#fff;padding:10px;border-radius:4px;border:1px solid #e2e8f0">
+          <div style="font-size:.7rem;color:#64748b">평소 첨두 (08~09시)</div>
+          <div style="font-size:1.2rem;font-weight:700;color:#1e293b">{{ "{:,}".format(intersection_impact.baseline_peak) }}대/시</div>
+        </div>
+        <div style="text-align:center;background:#fee2e2;padding:10px;border-radius:4px;border:1px solid #fecaca">
+          <div style="font-size:.7rem;color:#7f1d1d">행사일 추정 첨두</div>
+          <div style="font-size:1.2rem;font-weight:700;color:#b91c1c">{{ "{:,}".format(intersection_impact.estimated_peak) }}대/시</div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if vehicle_comp %}
+    <div style="margin-top:10px;padding:10px 14px;background:#f8fafc;border-radius:6px;font-size:.78rem;color:#475569;line-height:1.6;border:1px solid #e2e8f0">
+      <b style="color:#1e293b">교차 검증:</b> 도로 카운터 실측 차종 구성비 — 승용차 {{ vehicle_comp.car }}% · 버스 {{ vehicle_comp.bus }}% · 화물 {{ vehicle_comp.truck }}% (간선도로 기준).
+      KT 분담률(인구 기반)의 자동차 비율과 비교해 일치도를 확인할 수 있음.
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <a href="/admin" class="nav-back">← 관리자 패널로</a>
+  <a href="/analyze/{{ idx }}" class="nav-back" style="margin-left:14px">→ 일반 혼잡 분석</a>
+</div>
+</body>
+</html>

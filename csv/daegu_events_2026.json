@@ -1,0 +1,254 @@
+[
+  {
+    "name": "제26회 대구건축박람회",
+    "venue": "엑스코",
+    "event_date": "2026-03-19",
+    "duration_days": 4,
+    "start_time": 10,
+    "end_time": 18,
+    "category": "festival"
+  },
+  {
+    "name": "친절한 오케스트라: 행진 콘서트",
+    "venue": "동성로",
+    "event_date": "2026-03-28",
+    "duration_days": 1,
+    "start_time": 19,
+    "end_time": 21,
+    "category": "festival"
+  },
+  {
+    "name": "대구국제안경전 (DIOPS)",
+    "venue": "엑스코",
+    "event_date": "2026-04-01",
+    "duration_days": 3,
+    "start_time": 10,
+    "end_time": 18,
+    "category": "festival"
+  },
+  {
+    "name": "국제그린에너지엑스포",
+    "venue": "엑스코",
+    "event_date": "2026-04-22",
+    "duration_days": 3,
+    "start_time": 10,
+    "end_time": 18,
+    "category": "festival"
+  },
+  {
+    "name": "파워풀 K-트로트 페스티벌",
+    "venue": "두류공원",
+    "event_date": "2026-04-25",
+    "duration_days": 1,
+    "start_time": 17,
+    "end_time": 22,
+    "category": "festival"
+  },
+  {
+    "name": "대구약령시 한방문화축제",
+    "venue": "약령시",
+    "event_date": "2026-05-08",
+    "duration_days": 4,
+    "start_time": 10,
+    "end_time": 21,
+    "category": "festival"
+  },
+  {
+    "name": "파워풀대구페스티벌",
+    "venue": "두류공원",
+    "event_date": "2026-05-10",
+    "duration_days": 2,
+    "start_time": 14,
+    "end_time": 22,
+    "category": "festival"
+  },
+  {
+    "name": "장미꽃 Feel 무릉",
+    "venue": "두류공원",
+    "event_date": "2026-05-16",
+    "duration_days": 3,
+    "start_time": 10,
+    "end_time": 21,
+    "category": "festival"
+  },
+  {
+    "name": "대구앞산축제",
+    "venue": "앞산",
+    "event_date": "2026-05-17",
+    "duration_days": 2,
+    "start_time": 11,
+    "end_time": 21,
+    "category": "festival"
+  },
+  {
+    "name": "동성로 축제",
+    "venue": "동성로",
+    "event_date": "2026-05-29",
+    "duration_days": 3,
+    "start_time": 14,
+    "end_time": 22,
+    "category": "festival"
+  },
+  {
+    "name": "동대구 스트릿 페스타",
+    "venue": "동성로",
+    "event_date": "2026-06-13",
+    "duration_days": 2,
+    "start_time": 16,
+    "end_time": 22,
+    "category": "festival"
+  },
+  {
+    "name": "대구데이 페스티벌",
+    "venue": "동성로",
+    "event_date": "2026-06-20",
+    "duration_days": 2,
+    "start_time": 14,
+    "end_time": 22,
+    "category": "festival"
+  },
+  {
+    "name": "대구치맥페스티벌 2026",
+    "venue": "두류공원",
+    "event_date": "2026-07-02",
+    "duration_days": 5,
+    "start_time": 16,
+    "end_time": 23,
+    "category": "festival"
+  },
+  {
+    "name": "광복절 경축 음악회",
+    "venue": "두류공원",
+    "event_date": "2026-08-15",
+    "duration_days": 1,
+    "start_time": 19,
+    "end_time": 22,
+    "category": "festival"
+  },
+  {
+    "name": "대구세계마스터즈 육상대회",
+    "venue": "대구삼성라이온즈파크",
+    "event_date": "2026-08-22",
+    "duration_days": 13,
+    "start_time": 9,
+    "end_time": 21,
+    "category": "festival"
+  },
+  {
+    "name": "대한민국 국제물주간",
+    "venue": "엑스코",
+    "event_date": "2026-09-09",
+    "duration_days": 4,
+    "start_time": 10,
+    "end_time": 18,
+    "category": "festival"
+  },
+  {
+    "name": "대구 경향하우징페어",
+    "venue": "엑스코",
+    "event_date": "2026-09-10",
+    "duration_days": 4,
+    "start_time": 10,
+    "end_time": 18,
+    "category": "festival"
+  },
+  {
+    "name": "대한민국불교문화엑스포",
+    "venue": "엑스코",
+    "event_date": "2026-09-11",
+    "duration_days": 4,
+    "start_time": 10,
+    "end_time": 18,
+    "category": "festival"
+  },
+  {
+    "name": "남구청년예술제",
+    "venue": "앞산",
+    "event_date": "2026-09-25",
+    "duration_days": 2,
+    "start_time": 16,
+    "end_time": 22,
+    "category": "festival"
+  },
+  {
+    "name": "수성못페스티벌",
+    "venue": "수성못",
+    "event_date": "2026-09-26",
+    "duration_days": 3,
+    "start_time": 14,
+    "end_time": 22,
+    "category": "festival"
+  },
+  {
+    "name": "금호강 바람소리길 축제",
+    "venue": "금호강",
+    "event_date": "2026-09-27",
+    "duration_days": 2,
+    "start_time": 11,
+    "end_time": 21,
+    "category": "festival"
+  },
+  {
+    "name": "대구국제식품산업전 (K-FOOD)",
+    "venue": "엑스코",
+    "event_date": "2026-10-14",
+    "duration_days": 4,
+    "start_time": 10,
+    "end_time": 18,
+    "category": "festival"
+  },
+  {
+    "name": "대구 동구 어울림한마당 두두다동",
+    "venue": "동성로",
+    "event_date": "2026-10-18",
+    "duration_days": 1,
+    "start_time": 11,
+    "end_time": 21,
+    "category": "festival"
+  },
+  {
+    "name": "떡볶이 페스티벌",
+    "venue": "동성로",
+    "event_date": "2026-10-24",
+    "duration_days": 3,
+    "start_time": 12,
+    "end_time": 21,
+    "category": "festival"
+  },
+  {
+    "name": "대구국제미래모빌리티엑스포",
+    "venue": "엑스코",
+    "event_date": "2026-10-22",
+    "duration_days": 3,
+    "start_time": 10,
+    "end_time": 18,
+    "category": "festival"
+  },
+  {
+    "name": "대구국제기계산업대전 (DAMEX)",
+    "venue": "엑스코",
+    "event_date": "2026-11-17",
+    "duration_days": 4,
+    "start_time": 10,
+    "end_time": 18,
+    "category": "festival"
+  },
+  {
+    "name": "대구 크리스마스 페어",
+    "venue": "동성로",
+    "event_date": "2026-11-27",
+    "duration_days": 3,
+    "start_time": 14,
+    "end_time": 22,
+    "category": "festival"
+  },
+  {
+    "name": "크리스마스 마켓",
+    "venue": "동성로",
+    "event_date": "2026-12-20",
+    "duration_days": 6,
+    "start_time": 14,
+    "end_time": 22,
+    "category": "festival"
+  }
+]
