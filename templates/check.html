@@ -57,11 +57,6 @@
     .modal-legend .s3::before { background: #94a3b8; }
     .modal-legend .s4::before { background: #cbd5e1; }
 
-    /* 추천 */
-    .rec { background: #f0f9ff; border-left: 4px solid #2563eb; padding: 14px 18px; border-radius: 4px; margin-top: 10px; }
-    .rec strong { color: #1e40af; }
-    .rec ul { margin-top: 6px; padding-left: 22px; color: #1e3a5f; font-size: .92rem; line-height: 1.7; }
-
     .note { color: #94a3b8; font-size: .82rem; margin-top: 12px; line-height: 1.5; }
 
     .time-chip {
@@ -319,24 +314,8 @@
   </div>
   {% endif %}
 
-  {# 정적 추천 #}
-  {% if category == 'A' %}
-  <div class="rec">
-    <strong>💡 추천</strong>
-    <ul>
-      <li>행사 시작 1시간 전 도착을 목표로 20분 더 일찍 출발해보세요.</li>
-      {% if modal_split.get('bus', 0) >= 0.20 %}<li>지하철이 매우 붐비면 인근 시내버스 노선도 검토할 만합니다.</li>{% endif %}
-      <li>퇴장 시간대(행사 종료 ~ 1시간 후)는 역 진입이 어려울 수 있어 약간 늦춰 출발하는 방안도 있습니다.</li>
-    </ul>
-  </div>
-  {% elif category == 'B' %}
-  <div class="rec">
-    <strong>💡 추천</strong>
-    <ul>
-      <li>지하철 미접근 행사장입니다. 시내버스 노선과 배차간격 정보를 확인하세요.</li>
-      <li>차량 이용 시 행사장 주변 영향권 주차장(1.5km 이내)을 미리 파악해두세요.</li>
-    </ul>
-  </div>
+  {# 행사장 인근 시내버스 (버스 권역 행사) — 추천이 아닌 실제 정류소 데이터 #}
+  {% if category == 'B' %}
   <div class="card" id="nearby-bus-card">
     <h3>🚏 행사장 인근 시내버스 정류소
       <span class="sub">반경 500m</span>
@@ -382,14 +361,6 @@
           '<p style="color:#94a3b8;font-size:.88rem">정류소 데이터 조회에 실패했습니다.</p>';
       });
   </script>
-  {% elif category == 'C' %}
-  <div class="rec">
-    <strong>💡 추천</strong>
-    <ul>
-      <li>15~30분 늦춰 출발하면 혼잡 피크를 피할 수 있습니다.</li>
-      <li>가능하다면 행사 영향권(반월당·수성알파시티 등)을 우회하는 노선을 고려하세요.</li>
-    </ul>
-  </div>
   {% endif %}
 
   {# 여러 행사 동시 영향 (C 케이스) #}
