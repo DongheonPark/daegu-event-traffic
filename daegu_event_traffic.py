@@ -1268,7 +1268,7 @@ def generate_html_report(event, congestion_result, forecast, llm_response, weath
     </p>
   </div>
   <script type="text/javascript"
-          src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=9d48044d628c0651b7ec74a5d5c93101&autoload=false&libraries=services"></script>
+          src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=2501d7e3c059ecbaf3ba03fc301a56e2&autoload=false&libraries=services"></script>
   <script>
   (function() {{
     const lat = {event['location_coords'][0]};

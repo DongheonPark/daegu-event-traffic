@@ -5,7 +5,7 @@ import sys
 import os
 
 # 카카오맵 JavaScript 키 (도메인 제한이 보호 역할이라 공개 OK)
-KAKAO_JS_KEY = "9d48044d628c0651b7ec74a5d5c93101"
+KAKAO_JS_KEY = "2501d7e3c059ecbaf3ba03fc301a56e2"
 
 # CLI 키 인자 → 환경변수 (로컬 실행용: python3 app.py <data.go.kr 키>)
 # 배포 환경(gunicorn)은 sys.argv가 'app:app' 등이므로, 키 형태(긴 hex)일 때만 적용.
