@@ -71,9 +71,10 @@ _load_events()
 
 @app.route("/")
 def index():
-    """시민용 메인 — 출발/목적지/시간 입력 + 오늘의 행사 혼잡 카드."""
+    """시민용 메인 — 출발/목적지/시간 입력 + 오늘의 행사 + 다가오는 행사."""
     return render_template("index.html",
                            today_events=_today_event_summaries(),
+                           upcoming=_upcoming_event_summaries(),
                            kakao_key=KAKAO_JS_KEY)
 
 
@@ -423,6 +424,47 @@ def _today_event_summaries() -> list:
             "notice_by_ai":     msgs.get("by_ai", False),
         })
     return rows
+
+
+def _upcoming_event_summaries() -> dict:
+    """다가오는 행사 — 이번 주(내일~+7일, 상세) + 이번 달(그 이후~월말, 간략 최대 5건).
+    당일 행사는 '오늘의 행사'에 별도 표시되므로 제외.
+    """
+    from datetime import date as _date, timedelta
+    today = _date.today()
+    week_end = today + timedelta(days=7)
+    if today.month == 12:
+        month_end = _date(today.year + 1, 1, 1) - timedelta(days=1)
+    else:
+        month_end = _date(today.year, today.month + 1, 1) - timedelta(days=1)
+
+    week, later = [], []
+    for idx, e in enumerate(_events):
+        try:
+            ed = datetime.strptime(e["event_date"], "%Y-%m-%d").date()
+        except (ValueError, KeyError, TypeError):
+            continue
+        if ed <= today:
+            continue
+        access = e.get("access_type") or fe.classify_access(e.get("modal_split", {}))
+        label, _ = fe.ACCESS_LABELS.get(access, ("", "#94a3b8"))
+        row = {
+            "idx":         idx,
+            "name":        e.get("name", ""),
+            "venue":       e.get("venue", ""),
+            "date":        e["event_date"],
+            "date_short":  f"{ed.month}/{ed.day}",
+            "category":    e.get("category", ""),
+            "stations":    e.get("nearby_stations") or [],
+            "access_label": label,
+        }
+        if ed <= week_end:
+            week.append(row)
+        elif ed <= month_end:
+            later.append(row)
+    week.sort(key=lambda r: r["date"])
+    later.sort(key=lambda r: r["date"])
+    return {"week": week, "later": later[:5]}
 
 
 def _haversine_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:

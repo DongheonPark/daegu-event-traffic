@@ -41,6 +41,10 @@
 
     .submit-btn { width: 100%; padding: 14px; background: #2563eb; color: #fff; border: none; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; font-family: inherit; transition: background .15s; margin-top: 8px; }
     .submit-btn:hover { background: #1d4ed8; }
+    .subway-link { display: block; text-align: center; margin-top: 10px; padding: 12px; border: 1.5px solid #16a34a; border-radius: 10px; background: #fff; color: #16a34a; font-weight: 700; font-size: .92rem; text-decoration: none; transition: all .15s; }
+    .subway-link:hover { background: #16a34a; color: #fff; }
+    .subway-link .sl-sub { display: block; font-size: .74rem; font-weight: 500; color: #94a3b8; margin-top: 3px; }
+    .subway-link:hover .sl-sub { color: #dcfce7; }
 
     .today-section { margin-top: 32px; }
     .section-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 14px; color: #1e293b; display: flex; align-items: baseline; gap: 8px; }
@@ -53,7 +57,38 @@
     .event-card .name { font-weight: 700; font-size: .95rem; margin-bottom: 6px; line-height: 1.4; }
     .event-card .meta { font-size: .82rem; color: #64748b; line-height: 1.7; }
 
-    .empty-today { color: #94a3b8; text-align: center; padding: 20px; font-size: .9rem; }
+    .empty-today { color: #94a3b8; text-align: center; padding: 20px; font-size: .9rem; line-height: 1.7; }
+
+    /* 다가오는 행사 — 접기/펼치기 */
+    .up-block { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; margin-bottom: 10px; overflow: hidden; }
+    .up-block > summary {
+      padding: 14px 18px; cursor: pointer; font-weight: 700; font-size: .95rem; color: #1e293b;
+      list-style: none; display: flex; align-items: center; gap: 8px;
+    }
+    .up-block > summary::-webkit-details-marker { display: none; }
+    .up-block > summary::before { content: '▸'; color: #94a3b8; transition: transform .15s; }
+    .up-block[open] > summary::before { transform: rotate(90deg); }
+    .up-block > summary .up-count { font-size: .8rem; color: #94a3b8; font-weight: 500; }
+    .up-week { padding: 0 14px 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+    .up-card {
+      display: block; text-decoration: none; background: #f8fafc; border-radius: 10px;
+      padding: 14px; border-left: 3px solid #2563eb; transition: all .15s;
+    }
+    .up-card:hover { background: #f1f5f9; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.06); }
+    .up-card[data-category="festival"] { border-left-color: #f59e0b; }
+    .up-card .up-name { font-weight: 700; font-size: .92rem; color: #1e293b; margin-bottom: 6px; }
+    .up-card .up-meta { font-size: .8rem; color: #64748b; line-height: 1.6; }
+    .up-card .up-access { display: inline-block; margin-top: 8px; font-size: .72rem; font-weight: 700; color: #475569; background: #e2e8f0; padding: 2px 8px; border-radius: 999px; }
+    .up-later { padding: 0 8px 8px; }
+    .up-row {
+      display: flex; align-items: center; gap: 12px; padding: 11px 12px;
+      text-decoration: none; border-radius: 8px; transition: background .15s;
+    }
+    .up-row:hover { background: #f1f5f9; }
+    .up-row + .up-row { border-top: 1px solid #f1f5f9; }
+    .up-row .up-date { font-weight: 700; color: #2563eb; font-size: .85rem; min-width: 44px; }
+    .up-row .up-rowname { flex: 1; color: #1e293b; font-size: .9rem; }
+    .up-row .up-arrow { font-size: .8rem; color: #94a3b8; }
 
     .notice-section { margin-top: 28px; }
     .notice-card {
@@ -91,7 +126,7 @@
 <body>
 <header>
   <h1>🚦 내 경로가 행사 혼잡 영향권인지 확인하기</h1>
-  <p>출발지와 목적지를 입력하면, 오늘 행사로 인한 혼잡 영향이 있는지 알려드립니다.</p>
+  <p>공연·야구·축제 전후, 내 이동 경로가 혼잡 영향권에 포함되는지 미리 확인하세요.</p>
 </header>
 
 <div class="container">
@@ -101,14 +136,14 @@
     <div class="field">
       <label for="from-input">출발지</label>
       <input type="text" id="from-input" autocomplete="off"
-             placeholder="역명·행사장·장소를 입력하세요 (예: 반월당, 동성로)">
+             placeholder="역명, 현재 위치 (예: 반월당, 동성로)">
       <div class="dropdown" id="from-dd"></div>
     </div>
 
     <div class="field">
       <label for="to-input">목적지</label>
       <input type="text" id="to-input" autocomplete="off"
-             placeholder="역명·행사장·장소를 입력하세요 (예: 수성알파시티, 삼성라이온즈파크)">
+             placeholder="역명, 행사장 (예: 수성알파시티, 삼성라이온즈파크)">
       <div class="dropdown" id="to-dd"></div>
     </div>
 
@@ -122,6 +157,10 @@
     </div>
 
     <button class="submit-btn" id="submit-btn">혼잡 영향 확인</button>
+    <a href="/subway" class="subway-link">
+      🚇 지하철 노선도에서 역 선택하기
+      <span class="sl-sub">노선도 핀을 눌러 출발·도착역을 고르고 혼잡도를 확인하세요</span>
+    </a>
   </div>
 
   {% set notices = today_events | selectattr('notice_general') | list %}
@@ -175,15 +214,57 @@
       {% endfor %}
     </div>
     {% else %}
-    <div class="empty-today">오늘 등록된 행사가 없습니다.</div>
+    <div class="empty-today">
+      오늘 등록된 행사가 없습니다.<br>
+      다가오는 행사 혼잡 예측을 아래에서 확인하세요.
+    </div>
     {% endif %}
   </div>
+
+  {% if upcoming.week or upcoming.later %}
+  <div class="today-section">
+    <div class="section-title">📅 다가오는 행사</div>
+
+    {% if upcoming.week %}
+    <details class="up-block" open>
+      <summary>이번 주 행사 <span class="up-count">{{ upcoming.week | length }}건</span></summary>
+      <div class="up-week">
+        {% for e in upcoming.week %}
+        <a class="up-card" href="/analyze/{{ e.idx }}" data-category="{{ e.category }}">
+          <div class="up-name">{{ e.name }}</div>
+          <div class="up-meta">
+            📅 {{ e.date }}<br>
+            📍 {{ e.venue }}<br>
+            {% if e.stations %}🚇 영향 예상: {{ e.stations | join(' · ') }}{% else %}🚌 지하철 미접근 — 시내버스 권역{% endif %}
+          </div>
+          {% if e.access_label %}<span class="up-access">{{ e.access_label }}</span>{% endif %}
+        </a>
+        {% endfor %}
+      </div>
+    </details>
+    {% endif %}
+
+    {% if upcoming.later %}
+    <details class="up-block">
+      <summary>이번 달 행사 <span class="up-count">{{ upcoming.later | length }}건 · 행사명을 누르면 상세</span></summary>
+      <div class="up-later">
+        {% for e in upcoming.later %}
+        <a class="up-row" href="/analyze/{{ e.idx }}">
+          <span class="up-date">{{ e.date_short }}</span>
+          <span class="up-rowname">{{ e.name }}</span>
+          <span class="up-arrow">자세히 ›</span>
+        </a>
+        {% endfor %}
+      </div>
+    </details>
+    {% endif %}
+  </div>
+  {% endif %}
 </div>
 
 <footer>
   대구 이벤트 교통 혼잡 예측 서비스 ·
-  <a href="/admin">관리자 패널</a> ·
-  <a href="/subway">지하철 노선도</a>
+  <a href="/admin">운영자 보기</a>
 </footer>
 
 <script>
