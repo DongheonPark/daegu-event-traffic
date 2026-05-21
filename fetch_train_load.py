@@ -142,10 +142,13 @@ def compute_line_load(df, col_map, line: int, direction: str,
     load = 0.0
     result = {}
     for idx, s in enumerate(ordered):
-        # B/A 조회 — 짧은 이름(반월당) 우선, 없으면 풀네임(반월당(현대백화점))도 시도
-        # 환승역도 원본 데이터가 호선별 역번호로 분리돼 있어 groupby 평균이
-        # 이미 호선당 값을 준다 → 별도 분할 불필요.
+        # B/A 조회 — 평일 시간대 평균.
+        # 환승역(반월당·명덕·청라언덕)은 승하차 데이터에 '역명+호선번호'로
+        # 분리 저장됨 (반월당1=1호선, 반월당2=2호선). 짧은 이름으로 못 찾으면
+        # 호선번호를 붙여 재조회 — 누락 시 환승 허브가 0 처리돼 큰 과소추정.
         b, a = ba.get(s["name"], (0.0, 0.0))
+        if b == 0 and a == 0:
+            b, a = ba.get(f"{s['name']}{line}", (0.0, 0.0))
         if b == 0 and a == 0 and s.get("name_full"):
             b, a = ba.get(s["name_full"], (0.0, 0.0))
 
