@@ -973,12 +973,13 @@ def generate_no_subway_report(event) -> str:
     </p>
   </div>
 
+  <!-- 주차 현황 -->
   <div class="section">
-    <h2 style="font-size:1.05rem;margin-bottom:12px">🚗 자가용 이용 시 참고</h2>
-    <p style="font-size:.92rem;color:#475569;line-height:1.7">
-      행사장 인근 주차 정보는 실시간 주차 API 연동 후 제공될 예정입니다.
-      행사 일대 도로 정체가 예상되므로 가능한 대중교통(시내버스) 이용을 권장합니다.
-    </p>
+    <h2>🅿️ 인근 주차 현황</h2>
+    <div class="parking-placeholder">
+      실시간 주차 데이터는 API 연동 후 제공됩니다.<br>
+      <small>연동 예정: pis.daegu.go.kr 실시간 주차 API</small>
+    </div>
   </div>
 
   <a class="back" href="/">← 홈으로</a>

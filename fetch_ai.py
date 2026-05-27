@@ -95,7 +95,7 @@ def generate(prompt: str, *, max_tokens: int = 400,
                     "maxOutputTokens": max(max_tokens, 1024),
                 },
             },
-            timeout=15,
+            timeout=8,
         )
         if r.status_code == 429:
             print("⚠️  Gemini quota 초과 — 폴백 사용 (캐시 워밍업 필요 시 warmup_ai_cache.py 실행)")

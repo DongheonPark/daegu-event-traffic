@@ -17,6 +17,10 @@ _DAEGU_NY = 77
 # getVilageFcst 발표 시각 (매일 8회)
 _BASE_TIMES = ["0200", "0500", "0800", "1100", "1400", "1700", "2000", "2300"]
 
+# 같은 발표(base_date, base_time)의 1000건 응답은 변하지 않으므로
+# 모듈 내 dict 캐시로 보관 → /analyze 매 클릭마다 외부 API 호출 제거.
+_forecast_cache: dict = {}
+
 _SKY_LABEL = {1: "맑음", 3: "구름많음", 4: "흐림"}
 _SKY_EMOJI = {1: "☀️", 3: "⛅", 4: "☁️"}
 _PTY_LABEL = {0: "없음", 1: "비", 2: "비/눈", 3: "눈", 4: "소나기"}
@@ -63,26 +67,31 @@ def get_event_weather(event_date: str, event_hour: int, api_key: str = None) -> 
     fcst_date = target_date.strftime("%Y%m%d")
     fcst_time = f"{event_hour:02d}00"
 
-    try:
-        resp = requests.get(
-            f"{_API_BASE}/getVilageFcst",
-            params={
-                "serviceKey": key,
-                "pageNo": "1",
-                "numOfRows": "1000",
-                "dataType": "JSON",
-                "base_date": base_date,
-                "base_time": base_time,
-                "nx": _DAEGU_NX,
-                "ny": _DAEGU_NY,
-            },
-            timeout=10,
-        )
-        resp.raise_for_status()
-        items = resp.json()["response"]["body"]["items"]["item"]
-    except Exception as e:
-        print(f"⚠️  날씨 API 오류: {e}")
-        return None
+    # 같은 발표 사이클이면 캐시 hit — 매 분석 페이지 클릭마다 외부 호출 안 함.
+    cache_key = (base_date, base_time)
+    items = _forecast_cache.get(cache_key)
+    if items is None:
+        try:
+            resp = requests.get(
+                f"{_API_BASE}/getVilageFcst",
+                params={
+                    "serviceKey": key,
+                    "pageNo": "1",
+                    "numOfRows": "1000",
+                    "dataType": "JSON",
+                    "base_date": base_date,
+                    "base_time": base_time,
+                    "nx": _DAEGU_NX,
+                    "ny": _DAEGU_NY,
+                },
+                timeout=6,
+            )
+            resp.raise_for_status()
+            items = resp.json()["response"]["body"]["items"]["item"]
+            _forecast_cache[cache_key] = items
+        except Exception as e:
+            print(f"⚠️  날씨 API 오류: {e}")
+            return None
 
     # 특정 날짜·시각의 예보 항목 추출
     point = {i["category"]: i["fcstValue"]

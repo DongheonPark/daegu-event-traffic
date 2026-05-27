@@ -1,6 +1,38 @@
 {
-  "cached_at": "2026-05-20T16:57:32.167890",
+  "cached_at": "2026-05-27T23:47:03.290771",
   "events": [
+    {
+      "name": "제48회 대구 베이비&키즈페어",
+      "venue": "엑스코",
+      "category": "festival",
+      "location_coords": [
+        35.9077,
+        128.6125
+      ],
+      "nearby_stations": [],
+      "line": "지하철 미접근 — 시내버스 이용",
+      "expected_visitors": 30000,
+      "visitors_source": "venue_capacity",
+      "event_date": "2026-05-28",
+      "day_type": "평일",
+      "start_time": 14,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.05,
+        "bus": 0.3,
+        "car": 0.55,
+        "other": 0.1
+      },
+      "access_type": "bus",
+      "organizer": "",
+      "organizer_contact": "",
+      "description": "",
+      "schedule": [],
+      "notices": [],
+      "website": "",
+      "source": "daeguwhere",
+      "source_url": "https://daeguwhere.com/events/%ec%a0%9c48%ed%9a%8c-%eb%8c%80%ea%b5%ac-%eb%b2%a0%ec%9d%b4%eb%b9%84%ed%82%a4%ec%a6%88%ed%8e%98%ec%96%b4/"
+    },
     {
       "name": "삼성 vs 두산",
       "venue": "대구삼성라이온즈파크",
@@ -293,6 +325,134 @@
       "website": ""
     },
     {
+      "name": "제17회 대구꽃박람회",
+      "venue": "엑스코",
+      "category": "festival",
+      "location_coords": [
+        35.9077,
+        128.6125
+      ],
+      "nearby_stations": [],
+      "line": "지하철 미접근 — 시내버스 이용",
+      "expected_visitors": 30000,
+      "visitors_source": "venue_capacity",
+      "event_date": "2026-06-04",
+      "day_type": "평일",
+      "start_time": 14,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.05,
+        "bus": 0.3,
+        "car": 0.55,
+        "other": 0.1
+      },
+      "access_type": "bus",
+      "organizer": "",
+      "organizer_contact": "",
+      "description": "",
+      "schedule": [],
+      "notices": [],
+      "website": "",
+      "source": "daeguwhere",
+      "source_url": "https://daeguwhere.com/events/%ec%a0%9c17%ed%9a%8c-%eb%8c%80%ea%b5%ac%ea%bd%83%eb%b0%95%eb%9e%8c%ed%9a%8c/"
+    },
+    {
+      "name": "2026 경북농식품대전",
+      "venue": "엑스코",
+      "category": "festival",
+      "location_coords": [
+        35.9077,
+        128.6125
+      ],
+      "nearby_stations": [],
+      "line": "지하철 미접근 — 시내버스 이용",
+      "expected_visitors": 30000,
+      "visitors_source": "venue_capacity",
+      "event_date": "2026-06-04",
+      "day_type": "평일",
+      "start_time": 14,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.05,
+        "bus": 0.3,
+        "car": 0.55,
+        "other": 0.1
+      },
+      "access_type": "bus",
+      "organizer": "",
+      "organizer_contact": "",
+      "description": "",
+      "schedule": [],
+      "notices": [],
+      "website": "",
+      "source": "daeguwhere",
+      "source_url": "https://daeguwhere.com/events/2026-%ea%b2%bd%eb%b6%81%eb%86%8d%ec%8b%9d%ed%92%88%eb%8c%80%ec%a0%84/"
+    },
+    {
+      "name": "2026 대구 불교박람회",
+      "venue": "엑스코",
+      "category": "festival",
+      "location_coords": [
+        35.9077,
+        128.6125
+      ],
+      "nearby_stations": [],
+      "line": "지하철 미접근 — 시내버스 이용",
+      "expected_visitors": 30000,
+      "visitors_source": "venue_capacity",
+      "event_date": "2026-06-11",
+      "day_type": "평일",
+      "start_time": 14,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.05,
+        "bus": 0.3,
+        "car": 0.55,
+        "other": 0.1
+      },
+      "access_type": "bus",
+      "organizer": "",
+      "organizer_contact": "",
+      "description": "",
+      "schedule": [],
+      "notices": [],
+      "website": "",
+      "source": "daeguwhere",
+      "source_url": "https://daeguwhere.com/events/2026-%eb%8c%80%ea%b5%ac-%eb%b6%88%ea%b5%90%eb%b0%95%eb%9e%8c%ed%9a%8c/"
+    },
+    {
+      "name": "제13회 대구국제뷰티엑스포",
+      "venue": "엑스코",
+      "category": "festival",
+      "location_coords": [
+        35.9077,
+        128.6125
+      ],
+      "nearby_stations": [],
+      "line": "지하철 미접근 — 시내버스 이용",
+      "expected_visitors": 30000,
+      "visitors_source": "venue_capacity",
+      "event_date": "2026-06-11",
+      "day_type": "평일",
+      "start_time": 14,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.05,
+        "bus": 0.3,
+        "car": 0.55,
+        "other": 0.1
+      },
+      "access_type": "bus",
+      "organizer": "",
+      "organizer_contact": "",
+      "description": "",
+      "schedule": [],
+      "notices": [],
+      "website": "",
+      "source": "daeguwhere",
+      "source_url": "https://daeguwhere.com/events/%ec%a0%9c13%ed%9a%8c-%eb%8c%80%ea%b5%ac%ea%b5%ad%ec%a0%9c%eb%b7%b0%ed%8b%b0%ec%97%91%ec%8a%a4%ed%8f%ac/"
+    },
+    {
       "name": "삼성 vs SSG",
       "venue": "대구삼성라이온즈파크",
       "category": "kbo",
@@ -399,6 +559,38 @@
       "notices": [],
       "website": "",
       "source": "curated_2026"
+    },
+    {
+      "name": "대구 EXCO 웨딩박람회",
+      "venue": "엑스코",
+      "category": "festival",
+      "location_coords": [
+        35.9077,
+        128.6125
+      ],
+      "nearby_stations": [],
+      "line": "지하철 미접근 — 시내버스 이용",
+      "expected_visitors": 30000,
+      "visitors_source": "venue_capacity",
+      "event_date": "2026-06-13",
+      "day_type": "토요일",
+      "start_time": 14,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.05,
+        "bus": 0.3,
+        "car": 0.55,
+        "other": 0.1
+      },
+      "access_type": "bus",
+      "organizer": "",
+      "organizer_contact": "",
+      "description": "",
+      "schedule": [],
+      "notices": [],
+      "website": "",
+      "source": "daeguwhere",
+      "source_url": "https://daeguwhere.com/events/%eb%8c%80%ea%b5%ac-exco-%ec%9b%a8%eb%94%a9%eb%b0%95%eb%9e%8c%ed%9a%8c/"
     },
     {
       "name": "삼성 vs SSG",
@@ -549,6 +741,38 @@
       "website": ""
     },
     {
+      "name": "2026 대구가구쇼",
+      "venue": "엑스코",
+      "category": "festival",
+      "location_coords": [
+        35.9077,
+        128.6125
+      ],
+      "nearby_stations": [],
+      "line": "지하철 미접근 — 시내버스 이용",
+      "expected_visitors": 30000,
+      "visitors_source": "venue_capacity",
+      "event_date": "2026-06-18",
+      "day_type": "평일",
+      "start_time": 14,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.05,
+        "bus": 0.3,
+        "car": 0.55,
+        "other": 0.1
+      },
+      "access_type": "bus",
+      "organizer": "",
+      "organizer_contact": "",
+      "description": "",
+      "schedule": [],
+      "notices": [],
+      "website": "",
+      "source": "daeguwhere",
+      "source_url": "https://daeguwhere.com/events/2026-%eb%8c%80%ea%b5%ac%ea%b0%80%ea%b5%ac%ec%87%bc/"
+    },
+    {
       "name": "대구데이 페스티벌",
       "venue": "동성로",
       "category": "festival",
@@ -581,6 +805,70 @@
       "notices": [],
       "website": "",
       "source": "curated_2026"
+    },
+    {
+      "name": "2026 대한민국 전기산업엑스포",
+      "venue": "엑스코",
+      "category": "festival",
+      "location_coords": [
+        35.9077,
+        128.6125
+      ],
+      "nearby_stations": [],
+      "line": "지하철 미접근 — 시내버스 이용",
+      "expected_visitors": 30000,
+      "visitors_source": "venue_capacity",
+      "event_date": "2026-06-24",
+      "day_type": "평일",
+      "start_time": 14,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.05,
+        "bus": 0.3,
+        "car": 0.55,
+        "other": 0.1
+      },
+      "access_type": "bus",
+      "organizer": "",
+      "organizer_contact": "",
+      "description": "",
+      "schedule": [],
+      "notices": [],
+      "website": "",
+      "source": "daeguwhere",
+      "source_url": "https://daeguwhere.com/events/2026-%eb%8c%80%ed%95%9c%eb%af%bc%ea%b5%ad-%ec%a0%84%ea%b8%b0%ec%82%b0%ec%97%85%ec%97%91%ec%8a%a4%ed%8f%ac/"
+    },
+    {
+      "name": "2026 배터리+차징쇼",
+      "venue": "엑스코",
+      "category": "festival",
+      "location_coords": [
+        35.9077,
+        128.6125
+      ],
+      "nearby_stations": [],
+      "line": "지하철 미접근 — 시내버스 이용",
+      "expected_visitors": 30000,
+      "visitors_source": "venue_capacity",
+      "event_date": "2026-06-24",
+      "day_type": "평일",
+      "start_time": 14,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.05,
+        "bus": 0.3,
+        "car": 0.55,
+        "other": 0.1
+      },
+      "access_type": "bus",
+      "organizer": "",
+      "organizer_contact": "",
+      "description": "",
+      "schedule": [],
+      "notices": [],
+      "website": "",
+      "source": "daeguwhere",
+      "source_url": "https://daeguwhere.com/events/2026-%eb%b0%b0%ed%84%b0%eb%a6%ac%ec%b0%a8%ec%a7%95%ec%87%bc/"
     },
     {
       "name": "삼성 vs KT",
@@ -618,6 +906,38 @@
         }
       ],
       "website": ""
+    },
+    {
+      "name": "2026 대구 국제 주류 & 칵테일 쇼",
+      "venue": "엑스코",
+      "category": "festival",
+      "location_coords": [
+        35.9077,
+        128.6125
+      ],
+      "nearby_stations": [],
+      "line": "지하철 미접근 — 시내버스 이용",
+      "expected_visitors": 30000,
+      "visitors_source": "venue_capacity",
+      "event_date": "2026-06-26",
+      "day_type": "평일",
+      "start_time": 14,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.05,
+        "bus": 0.3,
+        "car": 0.55,
+        "other": 0.1
+      },
+      "access_type": "bus",
+      "organizer": "",
+      "organizer_contact": "",
+      "description": "",
+      "schedule": [],
+      "notices": [],
+      "website": "",
+      "source": "daeguwhere",
+      "source_url": "https://daeguwhere.com/events/2026-%eb%8c%80%ea%b5%ac-%ea%b5%ad%ec%a0%9c-%ec%a3%bc%eb%a5%98-%ec%b9%b5%ed%85%8c%ec%9d%bc-%ec%87%bc/"
     },
     {
       "name": "삼성 vs KT",
@@ -726,6 +1046,70 @@
       "website": "",
       "source": "daeguwhere",
       "source_url": "https://daeguwhere.com/events/%eb%8c%80%ea%b5%ac%ec%b9%98%eb%a7%a5%ed%8e%98%ec%8a%a4%ed%8b%b0%eb%b2%8c/"
+    },
+    {
+      "name": "대한민국 국제 첨단 디지털 의료기기 및 의료 산업전(KOADMEX2026)",
+      "venue": "엑스코",
+      "category": "festival",
+      "location_coords": [
+        35.9077,
+        128.6125
+      ],
+      "nearby_stations": [],
+      "line": "지하철 미접근 — 시내버스 이용",
+      "expected_visitors": 30000,
+      "visitors_source": "venue_capacity",
+      "event_date": "2026-07-03",
+      "day_type": "평일",
+      "start_time": 14,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.05,
+        "bus": 0.3,
+        "car": 0.55,
+        "other": 0.1
+      },
+      "access_type": "bus",
+      "organizer": "",
+      "organizer_contact": "",
+      "description": "",
+      "schedule": [],
+      "notices": [],
+      "website": "",
+      "source": "daeguwhere",
+      "source_url": "https://daeguwhere.com/events/%eb%8c%80%ed%95%9c%eb%af%bc%ea%b5%ad-%ea%b5%ad%ec%a0%9c-%ec%b2%a8%eb%8b%a8-%eb%94%94%ec%a7%80%ed%84%b8-%ec%9d%98%eb%a3%8c%ea%b8%b0%ea%b8%b0-%eb%b0%8f-%ec%9d%98%eb%a3%8c-%ec%82%b0%ec%97%85%ec%a0%84koa/"
+    },
+    {
+      "name": "2026 메디엑스포 코리아 (MEDI EXPO KOREA 2026)",
+      "venue": "엑스코",
+      "category": "festival",
+      "location_coords": [
+        35.9077,
+        128.6125
+      ],
+      "nearby_stations": [],
+      "line": "지하철 미접근 — 시내버스 이용",
+      "expected_visitors": 30000,
+      "visitors_source": "venue_capacity",
+      "event_date": "2026-07-03",
+      "day_type": "평일",
+      "start_time": 14,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.05,
+        "bus": 0.3,
+        "car": 0.55,
+        "other": 0.1
+      },
+      "access_type": "bus",
+      "organizer": "",
+      "organizer_contact": "",
+      "description": "",
+      "schedule": [],
+      "notices": [],
+      "website": "",
+      "source": "daeguwhere",
+      "source_url": "https://daeguwhere.com/events/2026-%eb%a9%94%eb%94%94%ec%97%91%ec%8a%a4%ed%8f%ac-%ec%bd%94%eb%a6%ac%ec%95%84-medi-expo-korea-2026/"
     },
     {
       "name": "삼성 vs LG",
@@ -837,6 +1221,70 @@
         }
       ],
       "website": ""
+    },
+    {
+      "name": "2026 대한민국캠핑대전",
+      "venue": "엑스코",
+      "category": "festival",
+      "location_coords": [
+        35.9077,
+        128.6125
+      ],
+      "nearby_stations": [],
+      "line": "지하철 미접근 — 시내버스 이용",
+      "expected_visitors": 30000,
+      "visitors_source": "venue_capacity",
+      "event_date": "2026-07-10",
+      "day_type": "평일",
+      "start_time": 14,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.05,
+        "bus": 0.3,
+        "car": 0.55,
+        "other": 0.1
+      },
+      "access_type": "bus",
+      "organizer": "",
+      "organizer_contact": "",
+      "description": "",
+      "schedule": [],
+      "notices": [],
+      "website": "",
+      "source": "daeguwhere",
+      "source_url": "https://daeguwhere.com/events/2026-%eb%8c%80%ed%95%9c%eb%af%bc%ea%b5%ad%ec%ba%a0%ed%95%91%eb%8c%80%ec%a0%84/"
+    },
+    {
+      "name": "2026 밀림페어",
+      "venue": "엑스코",
+      "category": "festival",
+      "location_coords": [
+        35.9077,
+        128.6125
+      ],
+      "nearby_stations": [],
+      "line": "지하철 미접근 — 시내버스 이용",
+      "expected_visitors": 30000,
+      "visitors_source": "venue_capacity",
+      "event_date": "2026-07-11",
+      "day_type": "토요일",
+      "start_time": 14,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.05,
+        "bus": 0.3,
+        "car": 0.55,
+        "other": 0.1
+      },
+      "access_type": "bus",
+      "organizer": "",
+      "organizer_contact": "",
+      "description": "",
+      "schedule": [],
+      "notices": [],
+      "website": "",
+      "source": "daeguwhere",
+      "source_url": "https://daeguwhere.com/events/2026-%eb%b0%80%eb%a6%bc%ed%8e%98%ec%96%b4-2/"
     },
     {
       "name": "삼성 vs 롯데",
@@ -2152,6 +2600,38 @@
       "website": "",
       "source": "daeguwhere",
       "source_url": "https://daeguwhere.com/events/%ec%a0%9c6%ed%9a%8c-%eb%96%a1%eb%b3%b6%ec%9d%b4-%ed%8e%98%ec%8a%a4%ed%8b%b0%eb%b2%8c/"
+    },
+    {
+      "name": "대한민국국제농기계자재박람회(KIEMSTA)",
+      "venue": "엑스코",
+      "category": "festival",
+      "location_coords": [
+        35.9077,
+        128.6125
+      ],
+      "nearby_stations": [],
+      "line": "지하철 미접근 — 시내버스 이용",
+      "expected_visitors": 30000,
+      "visitors_source": "venue_capacity",
+      "event_date": "2026-11-04",
+      "day_type": "평일",
+      "start_time": 14,
+      "end_time": 22,
+      "modal_split": {
+        "subway": 0.05,
+        "bus": 0.3,
+        "car": 0.55,
+        "other": 0.1
+      },
+      "access_type": "bus",
+      "organizer": "",
+      "organizer_contact": "",
+      "description": "",
+      "schedule": [],
+      "notices": [],
+      "website": "",
+      "source": "daeguwhere",
+      "source_url": "https://daeguwhere.com/events/%eb%8c%80%ed%95%9c%eb%af%bc%ea%b5%ad%ea%b5%ad%ec%a0%9c%eb%86%8d%ea%b8%b0%ea%b3%84%ec%9e%90%ec%9e%ac%eb%b0%95%eb%9e%8c%ed%9a%8ckiemsta/"
     },
     {
       "name": "대구국제기계산업대전 (DAMEX)",

@@ -26,6 +26,33 @@ import fetch_ai as fai
 import fetch_events as fe
 
 
+def warmup_summary_messages(events: list) -> tuple:
+    """행사 분석 페이지(/analyze)에서 쓰는 summary 캐시 생성.
+
+    매 페이지 클릭마다 Gemini를 호출하지 않도록, run_analysis를 한 번씩 돌려
+    'summary:{name}:{date}:{level}:{peak_hour}' 키의 캐시를 채운다.
+    daegu_event_traffic.run_analysis가 generate_llm_response → fai.generate를
+    호출하면서 자동으로 _cache·디스크에 저장된다.
+    """
+    import daegu_event_traffic as det
+
+    df, col_map = det.load_subway_data("daegu_subway.csv")
+    n_hit = n_miss = n_skip = 0
+    for e in events:
+        if not e.get("nearby_stations"):
+            n_skip += 1
+            continue
+        try:
+            # save_report=False로 호출 — 디스크 파일 생성하지 않음.
+            det.run_analysis(e, df=df, col_map=col_map, save_report=False)
+            n_miss += 1
+            print(f"  ✅ {e.get('name')} ({e.get('event_date')})")
+        except Exception as ex:
+            print(f"  ⚠️  {e.get('name')} 실패: {ex}")
+        time.sleep(0.5)
+    return n_hit, n_miss, n_skip
+
+
 def warmup_display_messages(events: list) -> int:
     """행사별 전광판 문구 3종 캐시 생성."""
     n_hit = n_miss = 0
@@ -99,8 +126,13 @@ def main():
     h2, m2 = warmup_recommendations()
     print(f"   캐시 hit {h2} · 새로 생성 {m2}")
 
+    print(f"\n[3] 분석 페이지 summary 캐시 생성 (행사 {len(events)}건)")
+    print("-" * 60)
+    h3, m3, s3 = warmup_summary_messages(events)
+    print(f"   새로 생성 {m3} · 지하철 미접근 행사 {s3}건 스킵")
+
     print("\n" + "=" * 60)
-    print(f" ✅ 완료: 총 {h1+m1+h2+m2}건 캐시 (신규 {m1+m2}, 기존 {h1+h2})")
+    print(f" ✅ 완료: 총 {h1+m1+h2+m2+m3}건 캐시 (신규 {m1+m2+m3}, 기존 {h1+h2})")
     print(f"    파일: {fai._CACHE_PATH}")
     print("=" * 60)
 
