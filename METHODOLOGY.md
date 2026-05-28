@@ -22,13 +22,21 @@
 | 토 | 19,000명 |
 | 일 | 17,000명 |
 
-`source = "kbo_weekday"`로 표기. 매표 데이터가 공개되지 않아 정확한 매 경기 관중은 불가.
+`source = "kbo_weekday"`로 표기. 매 경기 매표 데이터는 공개되지 않아 정확한 단일 경기 관중은 불가.
+
+- **원자료 출처**: KBO 공식 누적 관중 통계 페이지 — `koreabaseball.com/Record/Crowd/GraphDaily.aspx`. 일자별 관중수 공개. 위 요일 평균은 최근 시즌의 일별 데이터에서 요일 평균을 계산한 값.
+- **코드**: [fetch_events.py:425](fetch_events.py#L425) `_KBO_ATTENDANCE_BY_WEEKDAY`
 
 ### 1-2. 축제 — 문체부 실측 DB 우선 매칭
-`csv/대구_축제_방문객_통합.csv`에 정리한 **전년도 실측 일평균 방문객**으로 매칭. 자가 통합 DB는 문화체육관광부 지역축제 자료 + 자체 조사 결합. 매칭되면 `source = "official_actual_YYYY"`로 표기 (UI에 "실측" 배지로 노출).
+`csv/대구_축제_방문객_통합.csv`에 정리한 **전년도 실측 일평균 방문객**으로 매칭. 매칭되면 `source = "official_actual_YYYY"`로 표기 (UI에 "실측" 배지로 노출).
+
+- **원자료 출처**: 문화체육관광부 「지역축제 개최계획 현황」 — 연 1회 공개. 우리 폴더 안 `csv/2025년 지역축제 개최계획 현황(0321).xlsx`, `csv/2026년 지역축제 개최 계획 현황(공개용).xlsx`가 해당 파일.
+- 행사 주최측이 문체부에 신고한 방문객 수치이므로 **신고값**이라는 한계가 있음 — §2-4 참조.
 
 ### 1-3. 폴백 — 행사장 수용 인원
 위 두 경로에서 못 찾으면 `VENUE_DB[venue].capacity` 사용. `source = "venue_capacity"`로 표기 (UI에 "(추정)" 라벨).
+
+- **출처**: 우리 코드 내부 정의 — `fetch_events.py`의 `VENUE_DB` 딕셔너리. 행사장별 공식 수용 인원(예: 라이온즈파크 24,000석)을 수기로 입력.
 
 ---
 
@@ -39,7 +47,11 @@
 ### 2-1. 산출 절차 — B+D 6단계 방법
 
 **B = 우리 지하철 실측 데이터** (대구교통공사 역별 시간대별 승하차)
+- **원자료 출처**: 공공데이터포털 「대구교통공사_역별 일별 시간대별 승하차 인원」 데이터셋 — `data.go.kr`에서 일반 다운로드 가능. 우리는 2025-05-31 ~ 2026-02-28 기간을 받아 `csv/역별일별시간별승하차인원현황20250531~20260228/`로 저장.
+
 **D = 한국관광 데이터랩 OpenAPI** (KT 이동통신 기반 시군구·광역 방문자)
+- **원자료 출처**: 공공데이터포털 ID 15101972 — `https://www.data.go.kr/data/15101972/openapi.do` (활용신청 후 키 발급). 한국관광공사가 KT와 협업해 시군구별 일자별 방문자 수를 제공.
+- **검증 코드**: `analyze_festival_dual.py`
 
 | 단계 | 작업 | 의미 |
 |---|---|---|
@@ -89,6 +101,10 @@
 
 지하철 한 편성 안에 동시에 몇 명이 타고 있는지 추정. OD(역→역 통행) 데이터가 대구에서 공개되지 않아 carry-over 누적 모델로 근사. 코드: [fetch_train_load.py](fetch_train_load.py).
 
+- **원자료 출처**: §2-1과 동일 (대구교통공사 역별 시간대별 승하차, `data.go.kr` 공개)
+- **역 좌표·노선 정보**: 공공데이터포털 ID 15013205 「도시철도 역사정보 표준데이터」 — `csv/대구도시철도_역사정보.csv`로 저장
+- **차편 시각표**: 대구교통공사 OpenAPI — `dtro.or.kr/open_content_new/ko/OpenApi/stationTime.php`
+
 ### 3-1. 산출 5단계
 
 1. 노선 역을 `station_id` 순서로 정렬 (DOWN=오름, UP=내림)
@@ -133,6 +149,9 @@ load(h, m) = load[h] + (load[h+1] − load[h]) × r_smooth
 ## 4. 시간대별 입장·퇴장 분포
 
 행사 카테고리별로 입장(하차)·퇴장(승차) 분포가 다르다. 코드: [daegu_event_traffic.py:540](daegu_event_traffic.py#L540) `INFLOW_PATTERNS` / `OUTFLOW_PATTERNS`.
+
+- **festival 카테고리 분포**: 우리 자체 산출. 2025년 6건 축제의 인근 역 시간대별 승하차 실측을 행사 시작 시각 기준 상대 시간(-3h ~ +6h)으로 정규화하여 평균. (B+D 분석 부산물)
+- **KBO·concert 분포**: 행사 특성 기반 가정값. 실측 검증 데이터는 별도로 없음 (KBO 경기장 진입·퇴장 정확한 시간대별 카운트는 공개 데이터 없음).
 
 ### 4-1. KBO 야구
 
@@ -208,6 +227,10 @@ load(h, m) = load[h] + (load[h+1] − load[h]) × r_smooth
 
 행사 인근 간선도로의 평소 통행량 baseline과 행사 추가 차량을 비교. 데이터: 「2025년 대구광역시 교통관련 기초조사 (최종보고서)」 표 3-12, 3-20.
 
+- **원자료 출처**: 대구광역시가 발간한 165페이지짜리 공식 용역 보고서 PDF. 시정 자료실에 공개되어 다운로드. 우리 폴더 안 `csv/05:15/2025년 교통관련 기초조사(최종보고서).pdf`. 추출본을 `csv/traffic_baseline.json`으로 저장해 모듈에서 사용.
+- **간선도로 20곳** (표 3-12, p.46-47): 12시간 통행량 + 첨두시 통행량 + 첨두율
+- **시간대별 분포** (표 3-20, p.59): 간선도로 12시간 전체 시간대 분포
+
 코드: [fetch_traffic_survey.py:145](fetch_traffic_survey.py#L145) `road_load_summary()`.
 
 ### 6-1. 평소 baseline 계산
@@ -251,6 +274,8 @@ increase_pct = event_extra / baseline × 100
 ## 7. 교차로 첨두 영향
 
 행사장 인근 주요 교차로의 첨두율(peak/daily)에 행사 추가 차량을 더해 새 첨두율 추정. 데이터: 「2025년 교통기초조사」 표 3-13 (46개 교차로 6시간 통행량 + 첨두율).
+
+- **원자료 출처**: §6과 동일 보고서. 표 3-13 (p.48-49)에서 46개 교차로 데이터 추출.
 
 코드: [fetch_traffic_survey.py:163](fetch_traffic_survey.py#L163) `intersection_event_impact()`.
 
@@ -324,6 +349,8 @@ new_peak_pct = new_peak / (daily_6h + event_extra × duration) × 100
 ## 10. AI(Gemini)의 역할
 
 본 서비스에서 AI는 **예측의 핵심이 아니라 자연어 전달 도구**.
+
+- **모델 출처**: Google Gemini API (`gemini-2.5-flash`) — Google AI Studio (`ai.google.dev`)에서 무료 키 발급, 호출은 `generativelanguage.googleapis.com`.
 
 | 용도 | 입력 | 출력 |
 |---|---|---|
