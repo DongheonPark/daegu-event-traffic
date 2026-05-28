@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-mint" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#10b981"/>
+    </marker>
+    <filter id="soft" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- 배경 -->
+  <rect width="1200" height="780" fill="#f8fafc"/>
+
+  <!-- 제목 -->
+  <text x="600" y="40" text-anchor="middle" font-size="24" font-weight="700" fill="#0f172a">
+    대구 이벤트 교통 혼잡 예측·분산 서비스
+  </text>
+  <text x="600" y="64" text-anchor="middle" font-size="13" fill="#64748b">
+    다중 출처 데이터 결합 → 시민·운영자 사전 안내 → 자발적 시간·경로 분산 유도
+  </text>
+
+  <!-- ============ 좌측: 데이터 입력 6종 ============ -->
+  <text x="125" y="105" text-anchor="middle" font-size="13" font-weight="700" fill="#0369a1" letter-spacing="0.5">
+    ① 데이터 입력
+  </text>
+
+  <!-- 1. 지하철 -->
+  <g filter="url(#soft)">
+    <rect x="40" y="120" width="170" height="62" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+    <rect x="40" y="120" width="6" height="62" rx="3" fill="#0284c7"/>
+    <text x="60" y="145" font-size="13" font-weight="700" fill="#0c4a6e">지하철 승하차</text>
+    <text x="60" y="165" font-size="10" fill="#475569">대구교통공사 시간대별 실측</text>
+  </g>
+  <!-- 2. 이동통신 -->
+  <g filter="url(#soft)">
+    <rect x="40" y="195" width="170" height="62" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+    <rect x="40" y="195" width="6" height="62" rx="3" fill="#0284c7"/>
+    <text x="60" y="220" font-size="13" font-weight="700" fill="#0c4a6e">이동통신 방문객</text>
+    <text x="60" y="240" font-size="10" fill="#475569">한국관광 데이터랩 (KT)</text>
+  </g>
+  <!-- 3. 도로 -->
+  <g filter="url(#soft)">
+    <rect x="40" y="270" width="170" height="62" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+    <rect x="40" y="270" width="6" height="62" rx="3" fill="#0284c7"/>
+    <text x="60" y="295" font-size="13" font-weight="700" fill="#0c4a6e">도로 통행량</text>
+    <text x="60" y="315" font-size="10" fill="#475569">시 공식 교통기초조사</text>
+  </g>
+  <!-- 4. 기상 -->
+  <g filter="url(#soft)">
+    <rect x="40" y="345" width="170" height="62" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+    <rect x="40" y="345" width="6" height="62" rx="3" fill="#0284c7"/>
+    <text x="60" y="370" font-size="13" font-weight="700" fill="#0c4a6e">기상 예보</text>
+    <text x="60" y="390" font-size="10" fill="#475569">기상청 단기예보 API</text>
+  </g>
+  <!-- 5. 주차장 -->
+  <g filter="url(#soft)">
+    <rect x="40" y="420" width="170" height="62" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+    <rect x="40" y="420" width="6" height="62" rx="3" fill="#0284c7"/>
+    <text x="60" y="445" font-size="13" font-weight="700" fill="#0c4a6e">주차장 잔여석</text>
+    <text x="60" y="465" font-size="10" fill="#475569">대구시 통합 주차정보</text>
+  </g>
+  <!-- 6. 행사 -->
+  <g filter="url(#soft)">
+    <rect x="40" y="495" width="170" height="62" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+    <rect x="40" y="495" width="6" height="62" rx="3" fill="#0284c7"/>
+    <text x="60" y="520" font-size="13" font-weight="700" fill="#0c4a6e">행사 일정</text>
+    <text x="60" y="540" font-size="10" fill="#475569">한국관광공사 + KBO</text>
+  </g>
+
+  <!-- 입력 → 엔진 화살표 6개 -->
+  <path d="M 215 151 Q 290 151 380 290" stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#arrow)" stroke-dasharray="3,3"/>
+  <path d="M 215 226 Q 290 226 380 305" stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#arrow)" stroke-dasharray="3,3"/>
+  <path d="M 215 301 Q 320 301 380 320" stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#arrow)" stroke-dasharray="3,3"/>
+  <path d="M 215 376 Q 320 376 380 340" stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#arrow)" stroke-dasharray="3,3"/>
+  <path d="M 215 451 Q 290 451 380 360" stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#arrow)" stroke-dasharray="3,3"/>
+  <path d="M 215 526 Q 290 526 380 380" stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#arrow)" stroke-dasharray="3,3"/>
+
+  <!-- ============ 중앙: 데이터 분석 엔진 ============ -->
+  <text x="525" y="105" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af" letter-spacing="0.5">
+    ② 데이터 분석 엔진
+  </text>
+
+  <g filter="url(#soft)">
+    <rect x="380" y="200" width="290" height="240" rx="14" fill="#dbeafe" stroke="#1e40af" stroke-width="2"/>
+    <!-- 중앙 그래프 아이콘 -->
+    <circle cx="525" cy="250" r="22" fill="#1e40af"/>
+    <text x="525" y="258" text-anchor="middle" font-size="22" font-weight="700" fill="white">⚙</text>
+
+    <text x="525" y="298" text-anchor="middle" font-size="16" font-weight="700" fill="#1e3a8a">다중 출처 결합 모델</text>
+
+    <!-- 처리 항목 리스트 -->
+    <text x="525" y="328" text-anchor="middle" font-size="11" fill="#1e40af">• 수단분담률 산출 (B+D 6단계)</text>
+    <text x="525" y="346" text-anchor="middle" font-size="11" fill="#1e40af">• 차편당 적재량 (carry-over 누적)</text>
+    <text x="525" y="364" text-anchor="middle" font-size="11" fill="#1e40af">• 카테고리별 입·퇴장 분포</text>
+    <text x="525" y="382" text-anchor="middle" font-size="11" fill="#1e40af">• 도로·교차로 첨두 영향</text>
+
+    <!-- AI 라벨 -->
+    <rect x="410" y="400" width="230" height="26" rx="13" fill="#1e40af"/>
+    <text x="525" y="418" text-anchor="middle" font-size="11" font-weight="600" fill="white">
+      AI(Gemini) — 결과를 자연어로 변환
+    </text>
+  </g>
+
+  <!-- 엔진 → 출력 화살표 2개 -->
+  <path d="M 670 280 Q 740 280 800 250" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#arrow-blue)"/>
+  <path d="M 670 360 Q 740 360 800 400" stroke="#10b981" stroke-width="2" fill="none" marker-end="url(#arrow-mint)"/>
+
+  <!-- ============ 우측: 출력 채널 2종 ============ -->
+  <text x="970" y="105" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b" letter-spacing="0.5">
+    ③ 사용자 채널
+  </text>
+
+  <!-- 시민용 사이트 -->
+  <g filter="url(#soft)">
+    <rect x="810" y="170" width="320" height="170" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+    <rect x="810" y="170" width="320" height="32" rx="12" fill="#2563eb"/>
+    <text x="970" y="191" text-anchor="middle" font-size="14" font-weight="700" fill="white">시민용 사이트</text>
+
+    <text x="830" y="230" font-size="11" font-weight="700" fill="#1e3a8a">입력</text>
+    <text x="830" y="248" font-size="11" fill="#334155">출발지 · 목적지 · 이동 시간</text>
+
+    <text x="830" y="276" font-size="11" font-weight="700" fill="#1e3a8a">출력</text>
+    <text x="830" y="294" font-size="11" fill="#334155">A·B·C·D 케이스 자동 분류</text>
+    <text x="830" y="310" font-size="11" fill="#334155">인근 역 혼잡 등급 · 주차장 잔여</text>
+    <text x="830" y="326" font-size="11" fill="#334155">시간 조정 · 인근 역 활용 권고</text>
+  </g>
+
+  <!-- 운영자용 사이트 -->
+  <g filter="url(#soft)">
+    <rect x="810" y="365" width="320" height="170" rx="12" fill="#ffffff" stroke="#10b981" stroke-width="2"/>
+    <rect x="810" y="365" width="320" height="32" rx="12" fill="#10b981"/>
+    <text x="970" y="386" text-anchor="middle" font-size="14" font-weight="700" fill="white">운영자용 사이트</text>
+
+    <text x="830" y="425" font-size="11" font-weight="700" fill="#064e3b">사전 확인</text>
+    <text x="830" y="443" font-size="11" fill="#334155">행사 시간대별 혼잡 예측</text>
+    <text x="830" y="459" font-size="11" fill="#334155">영향 역·교차로 첨두 영향</text>
+
+    <text x="830" y="487" font-size="11" font-weight="700" fill="#064e3b">대응 준비</text>
+    <text x="830" y="505" font-size="11" fill="#334155">안내요원 배치 검토</text>
+    <text x="830" y="521" font-size="11" fill="#334155">전광판·SMS 문구 자동 생성</text>
+  </g>
+
+  <!-- ============ 하단: 결과(Outcome) ============ -->
+  <line x1="40" y1="600" x2="1160" y2="600" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,4"/>
+  <text x="600" y="625" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b" letter-spacing="0.5">
+    ④ 기대 효과
+  </text>
+
+  <!-- 결과 1: 시민 자발적 분산 -->
+  <g filter="url(#soft)">
+    <rect x="100" y="650" width="450" height="100" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="325" y="678" text-anchor="middle" font-size="14" font-weight="700" fill="#1e40af">시민 — 자발적 시간·경로 분산</text>
+    <text x="325" y="700" text-anchor="middle" font-size="11" fill="#475569">출발 전에 행사 영향을 종합 파악해 스스로 이동을 조정</text>
+    <text x="325" y="718" text-anchor="middle" font-size="11" fill="#475569">조기 출발 · 우회 · 인근 역·정류소 활용 등 선택권 부여</text>
+    <text x="325" y="737" text-anchor="middle" font-size="10" font-style="italic" fill="#64748b">행정 통제가 아닌 정보 제공 기반 자율 의사결정</text>
+  </g>
+
+  <!-- 결과 2: 운영자 사전 대응 -->
+  <g filter="url(#soft)">
+    <rect x="650" y="650" width="450" height="100" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5"/>
+    <text x="875" y="678" text-anchor="middle" font-size="14" font-weight="700" fill="#064e3b">운영자 — 사전 대응 의사결정</text>
+    <text x="875" y="700" text-anchor="middle" font-size="11" fill="#475569">행사 전 안내 채널(전광판·SMS) 문안 사전 준비</text>
+    <text x="875" y="718" text-anchor="middle" font-size="11" fill="#475569">혼잡 예상 시간대·지점에 안내요원 배치 검토</text>
+    <text x="875" y="737" text-anchor="middle" font-size="10" font-style="italic" fill="#64748b">즉시 증차가 어려운 비정기 수요에 안내 중심 대응</text>
+  </g>
+
+  <!-- 출력 → 결과 점선 화살표 -->
+  <path d="M 970 535 L 325 645" stroke="#2563eb" stroke-width="1.2" fill="none" marker-end="url(#arrow-blue)" stroke-dasharray="4,3" opacity="0.6"/>
+  <path d="M 970 535 L 875 645" stroke="#10b981" stroke-width="1.2" fill="none" marker-end="url(#arrow-mint)" stroke-dasharray="4,3" opacity="0.6"/>
+</svg>
