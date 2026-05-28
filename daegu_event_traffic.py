@@ -613,12 +613,16 @@ def _build_inflow_outflow(event, subway_visitors: int):
                 outflow_by_hour[out_h] = outflow_by_hour.get(out_h, 0) + cnt
     else:
         # 종료 시각 기준 분배
+        # 시간 범위(5~23) 밖으로 떨어지는 인원은 가장 가까운 경계 시각에 합산 —
+        # KBO 22시 종료 + offset 2 = 24시처럼 자정 너머 귀가 인원이 통째로 누락되는
+        # 문제 방지 (23시 막대에 흡수시켜 총량 보존).
         out_pattern = OUTFLOW_PATTERNS.get(category, OUTFLOW_PATTERNS["etc"])
         outflow_by_hour = {}
         for offset, ratio in out_pattern.items():
             h = end_h + offset
-            if 5 <= h <= 23:
-                outflow_by_hour[h] = outflow_by_hour.get(h, 0) + round(subway_visitors * ratio)
+            h_clamped = max(5, min(23, h))
+            cnt = round(subway_visitors * ratio)
+            outflow_by_hour[h_clamped] = outflow_by_hour.get(h_clamped, 0) + cnt
 
     return inflow_by_hour, outflow_by_hour
 
@@ -1432,6 +1436,12 @@ def generate_html_report(event, congestion_result, forecast, llm_response, weath
     }}
   }};
 
+  // 색상 통일: 평소(초록) / 행사일(주황). 혼잡도 등급은 툴팁 텍스트로 전달.
+  const NORMAL_FILL  = 'rgba(34,197,94,0.7)';     // 초록
+  const NORMAL_LINE  = 'rgba(22,163,74,1)';
+  const EVENT_FILL   = 'rgba(249,115,22,0.75)';   // 주황
+  const EVENT_LINE   = 'rgba(234,88,12,1)';
+
   // 하차(도착) 차트 — 입장 혼잡
   new Chart(document.getElementById('alightChart'), {{
     type: 'bar',
@@ -1441,15 +1451,15 @@ def generate_html_report(event, congestion_result, forecast, llm_response, weath
         {{
           label: '평소 하차 (명)',
           data: baseAlight,
-          backgroundColor: 'rgba(147,197,253,0.45)',
-          borderColor: 'rgba(96,165,250,0.8)',
+          backgroundColor: NORMAL_FILL,
+          borderColor: NORMAL_LINE,
           borderWidth: 1, borderRadius: 4,
         }},
         {{
           label: '행사일 예측 하차 (명)',
           data: foreAlight,
-          backgroundColor: colors.map(c => c + 'bb'),
-          borderColor: colors,
+          backgroundColor: EVENT_FILL,
+          borderColor: EVENT_LINE,
           borderWidth: 1, borderRadius: 4,
         }}
       ]
@@ -1466,15 +1476,15 @@ def generate_html_report(event, congestion_result, forecast, llm_response, weath
         {{
           label: '평소 승차 (명)',
           data: baseBoard,
-          backgroundColor: 'rgba(253,186,116,0.45)',
-          borderColor: 'rgba(251,146,60,0.8)',
+          backgroundColor: NORMAL_FILL,
+          borderColor: NORMAL_LINE,
           borderWidth: 1, borderRadius: 4,
         }},
         {{
           label: '행사일 예측 승차 (명)',
           data: foreBoard,
-          backgroundColor: colors.map(c => c + 'bb'),
-          borderColor: colors,
+          backgroundColor: EVENT_FILL,
+          borderColor: EVENT_LINE,
           borderWidth: 1, borderRadius: 4,
         }}
       ]

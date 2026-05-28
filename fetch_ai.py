@@ -181,17 +181,22 @@ def generate_display_messages(event: dict) -> dict:
         return _fallback_display(event)
 
 
+_UNAVAILABLE_MSG = (
+    "AI 안내 문구를 일시적으로 표시할 수 없습니다. "
+    "(서비스 일일 호출 한도 초과 또는 외부 API 일시 장애)"
+)
+
+
 def _fallback_display(event: dict) -> dict:
-    """Gemini 미사용 시 템플릿 폴백."""
-    venue = event.get("venue", "")
-    nearby = event.get("nearby_stations", [])
-    station = nearby[0] if nearby else venue
-    st, et = event.get("start_time", 18), event.get("end_time", 21)
-    name = event.get("name", "행사")
+    """Gemini 미사용 시 — 가짜 역명·일반 템플릿을 출력하면 오안내 위험이 있으므로,
+    'AI 안내 일시 불가' 메시지를 정직하게 표시한다.
+    UI는 by_ai=False 플래그를 보고 별도 스타일(회색·안내 아이콘 등)로 처리 가능.
+    """
+    # arrival·departure를 비워두면 템플릿이 서브섹션을 숨겨 같은 문장이 반복되지 않음.
     return {
-        "arrival":   f"{st}:00 {name} 입장객으로 {station}역 일대 혼잡 예상. 시간 조정을 권장합니다.",
-        "departure": f"{et}:00 {name} 종료 후 {station}역 승차 혼잡 예상. 인근 정류장 이용을 권장합니다.",
-        "general":   f"오늘 {st}:00~{et}:00 {name}으로 {station}역 일대 혼잡 예상됩니다.",
+        "arrival":   "",
+        "departure": "",
+        "general":   _UNAVAILABLE_MSG,
         "by_ai":     False,
     }
 
