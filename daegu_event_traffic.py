@@ -1386,7 +1386,7 @@ def generate_html_report(event, congestion_result, forecast, llm_response, weath
         <li>외곽(수성못): 수성못페스티벌 분석</li>
         <li>산악(앞산): 앞산 크리스마스축제 분석 (자가용 위주)</li>
       </ul>
-      <p><b>⚠️ 한계 인정 (정직 명시)</b></p>
+      <p><b>⚠️ 한계점</b></p>
       <ul style="margin-left:20px;font-size:.82rem">
         <li><b>분담률 분모 모집단</b> — 한국관광 데이터랩의 KT 내국인(현지인+외지인) 사용. 외국인은 별도(SKT)이며 행사 비중 미미해 제외</li>
         <li><b>점유율 보정</b> — KT 단일 통신사(시장 점유율 약 30%) 기반이므로 분담률 절대값은 측정값의 약 1/3 수준으로 보아야 함. 임의 보정 대신 라벨 명시</li>
