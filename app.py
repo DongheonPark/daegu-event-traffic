@@ -341,13 +341,13 @@ def check_route():
             "time_overlap":   time_overlap,
         })
 
-    # 시점 비교 — 지금·30분 후·1시간 후·1.5시간 후 혼잡도 (target_event 있을 때만)
+    # 시점 비교 — 지금·30분 후·1시간 후·1.5시간 후 혼잡도 (A/B/C 모두)
     time_comparison = []
-    if target_event and to_station:
+    if focus_event and to_station:
         from datetime import timedelta
         for offset_min in [0, 30, 60, 90]:
             ct = check_dt + timedelta(minutes=offset_min)
-            ov, _phase = _time_overlaps_event(ct, target_event)
+            ov, _phase = _time_overlaps_event(ct, focus_event)
             time_comparison.append({
                 "offset":    offset_min,
                 "label":     "지금" if offset_min == 0 else f"+{offset_min}분",

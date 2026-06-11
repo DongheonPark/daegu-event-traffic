@@ -182,6 +182,7 @@ VENUE_DB = {
         "modal_split": {"subway": 0.46, "bus": 0.20, "car": 0.24, "other": 0.10},
         "aliases": ["동성로 일원", "동성로축제"],
         "modal_split_source": "이동통신+지하철 실측 결합 (이동통신 내국인 분모, 2025 국가유산 야행)",
+        "nearest_arterial_road": "달구벌대로",
         "nearest_intersection": "반월당네거리",
     },
     "국채보상기념공원": {
