@@ -355,6 +355,68 @@ def check_route():
                 "in_window": ov,
             })
 
+    # 출발역→도착역 노선 적재 변화 (같은 호선 한정, A·C 시나리오에서만 유의미)
+    segment_loads = None
+    if (from_station and to_station
+            and from_station.get("line") == to_station.get("line")
+            and _df is not None and _col_map.get("station")):
+        try:
+            import fetch_train_load as ftl
+            line_no = int(from_station["line"])
+            from_id = int(from_station["id"])
+            to_id   = int(to_station["id"])
+            direction = "DOWN" if from_id < to_id else "UP"
+            hour_i = check_dt.hour
+            min_i  = check_dt.minute
+            day_kor = "평일" if check_dt.weekday() < 5 else (
+                "토요일" if check_dt.weekday() == 5 else "일요일")
+            # 노선 전체 적재 dict
+            load_h = ftl.compute_line_load(_df, _col_map, line_no, direction, hour_i, day_kor)
+            load_n = ftl.compute_line_load(_df, _col_map, line_no, direction, hour_i + 1, day_kor) \
+                     if hour_i < 23 else load_h
+            # 호선 정거장 순서로 from~to 구간 잘라내기
+            stations_line = [s for s in fe.load_subway_stations_for_map() if s["line"] == line_no]
+            stations_line.sort(key=lambda s: int(s["id"]), reverse=(direction == "UP"))
+            in_seg, segment_stations = False, []
+            for s in stations_line:
+                if s["name"] == from_station["name"]:
+                    in_seg = True
+                if in_seg:
+                    segment_stations.append(s)
+                if s["name"] == to_station["name"]:
+                    break
+            # 분 단위 S-curve 보간
+            import math
+            r = min_i / 60.0
+            r_smooth = 0.5 - 0.5 * math.cos(math.pi * r)
+            cars = LINE_CARS.get(line_no, 6)
+            seg_points = []
+            for s in segment_stations:
+                lh = load_h.get(s["name"], 0.0)
+                ln = load_n.get(s["name"], lh)
+                v = lh + (ln - lh) * r_smooth
+                per_car = v / cars if cars else 0
+                seg_points.append({
+                    "station":  s["name"],
+                    "load":     round(v),
+                    "per_car":  round(per_car, 1),
+                    "level":    _crowding_level(v, line_no),
+                })
+            if len(seg_points) >= 2:
+                segment_loads = {
+                    "line":      line_no,
+                    "direction": direction,
+                    "cars":      cars,
+                    "from":      from_station["name"],
+                    "to":        to_station["name"],
+                    "time":      check_dt.strftime("%H:%M"),
+                    "points":    seg_points,
+                    "max_per_car": max(p["per_car"] for p in seg_points),
+                }
+        except Exception as _e:
+            print(f"⚠️  segment_loads 계산 실패: {_e}")
+            segment_loads = None
+
     # 도로 부하 추정 (행사 매칭된 경우) — PDF 표 3-12·3-20 기반
     road_load = None
     if focus_event:
@@ -390,6 +452,7 @@ def check_route():
         ai_available=fai.is_available(),
         time_comparison=time_comparison,
         road_load=road_load,
+        segment_loads=segment_loads,
     )
 
 

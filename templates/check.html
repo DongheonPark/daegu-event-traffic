@@ -246,6 +246,104 @@
   </div>
   {% endif %}
 
+  {# 차편 적재 변화 (같은 호선일 때만 노선 carry-over 모델 적용) #}
+  {% if segment_loads %}
+  {% set sl = segment_loads %}
+  {% set pad_l = 36 %}
+  {% set pad_r = 28 %}
+  {% set pad_t = 16 %}
+  {% set pad_b = 46 %}
+  {% set inner_w = 600 %}
+  {% set inner_h = 130 %}
+  {% set vb_w = inner_w + pad_l + pad_r %}
+  {% set vb_h = inner_h + pad_t + pad_b %}
+  {% set y_max_raw = sl.max_per_car * 1.2 if sl.max_per_car > 20 else 30 %}
+  {% set y_max = ((y_max_raw // 20) + 1) * 20 %}
+  {% set n = sl.points | length %}
+  {% set step = inner_w / (n - 1) if n > 1 else inner_w %}
+  <div class="card" style="border-left:4px solid #2563eb">
+    <h3>🚇 차편 적재량 변화
+      <span class="sub">출발 → 도착 구간 누적 추정</span>
+    </h3>
+    <p style="font-size:.78rem;color:#64748b;margin-bottom:10px;line-height:1.5">
+      {{ sl.time }} · {{ sl.line }}호선 {{ '시내방향' if sl.direction == 'DOWN' else '외곽방향' }} ·
+      {{ sl.cars }}량 편성 기준 · <b>{{ sl.from }} → {{ sl.to }}</b>
+    </p>
+    <div style="width:100%;overflow-x:auto">
+    <svg viewBox="0 0 {{ vb_w }} {{ vb_h }}" style="width:100%;max-width:760px;height:auto;display:block">
+      {# y축 격자 (0, 25, 50, 75, 100%) #}
+      {% for gi in range(5) %}
+        {% set gy = pad_t + inner_h * gi / 4 %}
+        {% set gv = (y_max * (4 - gi) / 4) | round | int %}
+        <line x1="{{ pad_l }}" y1="{{ gy }}" x2="{{ pad_l + inner_w }}" y2="{{ gy }}"
+              stroke="#e2e8f0" stroke-width="1"
+              {% if gi < 4 %}stroke-dasharray="3,3"{% endif %} />
+        <text x="{{ pad_l - 6 }}" y="{{ gy + 3 }}" text-anchor="end"
+              font-size="9" fill="#94a3b8">{{ gv }}</text>
+      {% endfor %}
+      <text x="{{ pad_l - 6 }}" y="{{ pad_t - 4 }}" text-anchor="end"
+            font-size="9" fill="#64748b" font-weight="700">객차당</text>
+
+      {# 혼잡도 구간 배경 (옅게) #}
+      {% set y_30 = pad_t + inner_h * (1 - 30 / y_max) %}
+      {% set y_60 = pad_t + inner_h * (1 - 60 / y_max) %}
+      {% set y_100 = pad_t + inner_h * (1 - 100 / y_max) %}
+      {% if y_60 > pad_t %}
+        <rect x="{{ pad_l }}" y="{{ pad_t }}" width="{{ inner_w }}"
+              height="{{ [y_60 - pad_t, 0] | max }}" fill="#fee2e2" opacity="0.4" />
+      {% endif %}
+
+      {# 폴리라인 #}
+      {% set points_str = [] %}
+      {% for p in sl.points %}
+        {% set px = pad_l + loop.index0 * step %}
+        {% set py = pad_t + inner_h * (1 - (p.per_car / y_max if p.per_car < y_max else 1)) %}
+        {{ points_str.append(px ~ ',' ~ py) or '' }}
+      {% endfor %}
+      <polyline points="{{ points_str | join(' ') }}"
+                fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" />
+
+      {# 점 + 정거장 라벨 + 값 라벨 #}
+      {% for p in sl.points %}
+        {% set px = pad_l + loop.index0 * step %}
+        {% set py = pad_t + inner_h * (1 - (p.per_car / y_max if p.per_car < y_max else 1)) %}
+        {% set is_endpoint = (loop.first or loop.last) %}
+        <circle cx="{{ px }}" cy="{{ py }}" r="{{ 5 if is_endpoint else 3.5 }}"
+                fill="{{ p.level.color }}" stroke="white" stroke-width="1.5" />
+        {# 값 라벨 (점 위) #}
+        <text x="{{ px }}" y="{{ py - 9 }}" text-anchor="middle"
+              font-size="{{ 11 if is_endpoint else 9 }}"
+              font-weight="{{ 700 if is_endpoint else 500 }}"
+              fill="{{ p.level.color }}">{{ p.per_car }}</text>
+        {# 정거장명 (아래) #}
+        <text x="{{ px }}" y="{{ pad_t + inner_h + 14 }}" text-anchor="middle"
+              font-size="{{ 10 if is_endpoint else 9 }}"
+              font-weight="{{ 700 if is_endpoint else 400 }}"
+              fill="{{ '#1e293b' if is_endpoint else '#64748b' }}"
+              transform="rotate(-25 {{ px }} {{ pad_t + inner_h + 14 }})">{{ p.station }}</text>
+      {% endfor %}
+
+      {# 끝점 등급 표시 (도착역) #}
+      {% set last = sl.points[-1] %}
+      <text x="{{ pad_l + inner_w }}" y="{{ pad_t + inner_h + 38 }}" text-anchor="end"
+            font-size="10" font-weight="700" fill="{{ last.level.color }}">
+        도착 시 {{ last.level.emoji }} {{ last.level.level }}
+      </text>
+    </svg>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:.7rem;color:#64748b;margin-top:6px">
+      <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#16a34a;vertical-align:middle"></span> 여유 (~30명)</span>
+      <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#2563eb;vertical-align:middle"></span> 보통 (30~60)</span>
+      <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#f59e0b;vertical-align:middle"></span> 혼잡 (60~100)</span>
+      <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#dc2626;vertical-align:middle"></span> 매우혼잡 (100+)</span>
+    </div>
+    <p style="font-size:.72rem;color:#94a3b8;margin-top:8px;line-height:1.5">
+      ※ 노선 누적 carry-over 모델 — 대구교통공사 평일 시간대별 승하차를 노선 순서로 누적 추정.
+      OD(역간 통행) 데이터 부재로 절대값은 ±오차가 있으나 <b>구간 간 상대 변화</b>는 신뢰 가능.
+    </p>
+  </div>
+  {% endif %}
+
   {# 접근수단 분담률 (A/B/C — 행사가 매칭된 모든 케이스) #}
   {% if modal_split and (target_event or affected_events) %}
   {% set s = (modal_split.subway * 100) | round | int %}
