@@ -38,6 +38,8 @@ def _load_festival_visitor_db():
                     "visitors_total": int(r["visitors_total"]),
                     "visitors_daily": int(r["visitors_daily"]),
                     "year": int(r["year"]),
+                    "start_date": r.get("start_date", "").strip(),
+                    "end_date":   r.get("end_date", "").strip(),
                 }
                 for r in reader
             ]
@@ -56,11 +58,18 @@ def _normalize_title(title: str) -> str:
     return t.strip()
 
 
-def _lookup_festival_visitors(title: str) -> "dict | None":
+def _lookup_festival_visitors(title: str, event_date: "date | None" = None) -> "dict | None":
     """
     축제명에서 회차·연도 등 변동 요소를 제거한 후 DB에서 부분 일치 검색.
-    여러 연도 record가 매칭되면 visitors_daily가 가장 큰 record 채택
-    (행사별 신고 누락·과소집계 데이터 영향 최소화).
+
+    날짜 필터링:
+      - event_date 가 주어지면, CSV record의 (start_date, end_date) 범위 ±14일
+        안에 들어가는 record만 동일 행사로 인정. 같은 이름이라도 날짜가 다르면 별개 행사로 판단.
+
+    실측 vs 계획 구분:
+      - 과거 연도(현재 연도 이전)는 '실측 (official_actual)'으로 사용
+      - 현재 또는 미래 연도는 '신고 계획 (official_planned)'으로 표기 — 아직 집계 전이라 계획값
+      - 둘 다 있으면 과거 실측을 우선 채택하고, 2026 계획값은 비교용 메타데이터로 함께 반환
     """
     db = _load_festival_visitor_db()
     if not db:
@@ -69,23 +78,68 @@ def _lookup_festival_visitors(title: str) -> "dict | None":
     if not norm_q or len(norm_q) < 4:
         return None
 
+    from datetime import date as _date, datetime as _dt, timedelta as _td
+    today_year = _date.today().year
+
     matches = []
     for row in db:
         norm_name = _normalize_title(row["name"])
-        if norm_q in norm_name or norm_name in norm_q:
+        if not (norm_q in norm_name or norm_name in norm_q):
+            continue
+        # 날짜 윈도우 검사 (event_date 제공 시)
+        if event_date is not None:
+            try:
+                sd = _dt.strptime(row["start_date"], "%Y-%m-%d").date()
+                ed = _dt.strptime(row["end_date"],   "%Y-%m-%d").date()
+            except (ValueError, KeyError):
+                continue
+            # event_date를 동일 연도로 정규화한 (월·일) 비교 — 같은 이름·다른 회차도 매칭하기 위함
+            for ref_year in {row["year"], event_date.year}:
+                try:
+                    sd_y = sd.replace(year=ref_year)
+                    ed_y = ed.replace(year=ref_year)
+                    ev_y = event_date.replace(year=ref_year)
+                except ValueError:
+                    continue
+                if sd_y - _td(days=14) <= ev_y <= ed_y + _td(days=14):
+                    matches.append(row)
+                    break
+        else:
             matches.append(row)
 
     if not matches:
         return None
 
-    best = max(matches, key=lambda r: r["visitors_daily"])
-    return {
-        "visitors_daily":  best["visitors_daily"],
-        "visitors_total":  best["visitors_total"],
-        "source_year":     best["year"],
-        "matched_name":    best["name"],
-        "duration_days":   best["duration_days"],
+    # 과거(실측) 우선, 없으면 계획값
+    past = [r for r in matches if r["year"] < today_year]
+    planned = [r for r in matches if r["year"] >= today_year]
+
+    if past:
+        chosen = max(past, key=lambda r: r["year"])  # 가장 최근 실측
+        status = "actual"
+        compare = max(planned, key=lambda r: r["year"]) if planned else None
+    else:
+        chosen = max(planned, key=lambda r: r["visitors_daily"])
+        status = "planned"
+        compare = None
+
+    result = {
+        "visitors_daily":  chosen["visitors_daily"],
+        "visitors_total":  chosen["visitors_total"],
+        "source_year":     chosen["year"],
+        "source_status":   status,   # "actual" | "planned"
+        "matched_name":    chosen["name"],
+        "duration_days":   chosen["duration_days"],
     }
+    if compare:
+        delta = chosen["visitors_daily"] - compare["visitors_daily"]
+        delta_pct = round(delta / compare["visitors_daily"] * 100, 1) if compare["visitors_daily"] else 0
+        # 비교는 "실측 vs 계획"의 방향이 맞도록: chosen=실측, compare=계획
+        result["compare_year"]    = compare["year"]
+        result["compare_daily"]   = compare["visitors_daily"]
+        result["compare_delta"]   = delta            # 실측 − 계획 (음수면 계획 대비 감소)
+        result["compare_delta_pct"] = delta_pct
+    return result
 
 
 # ============================================================
@@ -437,21 +491,37 @@ def _estimate_visitors(venue_name: str, dt: "date", title: str = "", duration_da
     """
     방문객 추정:
       1) 야구장: KBO 요일 기반 추정값
-      2) 축제: 문화체육관광부 실측 DB 우선 매칭 (전년 실적 기반)
-      3) Fallback: 행사장 capacity (5,000명)
+      2) 축제: 문화체육관광부 실측 DB 매칭 (이름 + 날짜 ±14일 윈도우)
+              - 과거 연도 record 있으면 '실측' 사용 (most recent)
+              - 미래/현재 연도만 있으면 '신고 계획' 사용
+      3) Fallback: 행사장 capacity
 
-    Returns: (visitors:int, source:str)
-      source = "kbo_weekday" | "official_actual_YYYY" | "venue_capacity"
+    Returns: (visitors:int, source:str, extra:dict|None)
+      source = "kbo_weekday"
+             | "official_actual_YYYY"   (과거 실측)
+             | "official_planned_YYYY"  (당해/미래 계획 신고값)
+             | "venue_capacity"
+      extra = 실측·계획 비교 메타 (있을 때만)
     """
     if venue_name == "대구삼성라이온즈파크":
-        return _KBO_ATTENDANCE_BY_WEEKDAY.get(dt.weekday(), 13000), "kbo_weekday"
+        return _KBO_ATTENDANCE_BY_WEEKDAY.get(dt.weekday(), 13000), "kbo_weekday", None
 
     if title:
-        match = _lookup_festival_visitors(title)
+        match = _lookup_festival_visitors(title, event_date=dt)
         if match:
-            return match["visitors_daily"], f"official_actual_{match['source_year']}"
+            tag = "official_actual" if match["source_status"] == "actual" else "official_planned"
+            source = f"{tag}_{match['source_year']}"
+            extra = None
+            if "compare_year" in match:
+                extra = {
+                    "compare_year":      match["compare_year"],
+                    "compare_daily":     match["compare_daily"],
+                    "compare_delta":     match["compare_delta"],
+                    "compare_delta_pct": match["compare_delta_pct"],
+                }
+            return match["visitors_daily"], source, extra
 
-    return VENUE_DB.get(venue_name, _DEFAULT_VENUE)["capacity"], "venue_capacity"
+    return VENUE_DB.get(venue_name, _DEFAULT_VENUE)["capacity"], "venue_capacity", None
 
 
 def classify_access(modal_split: dict) -> str:
@@ -486,7 +556,7 @@ def _build_event(name, venue_name, event_date, start_time, end_time,
         dt = event_date
 
     venue = VENUE_DB.get(venue_name, _DEFAULT_VENUE)
-    visitors, source = _estimate_visitors(venue_name, dt, name, duration_days)
+    visitors, source, extra = _estimate_visitors(venue_name, dt, name, duration_days)
     modal = venue.get("modal_split", _DEFAULT_VENUE["modal_split"])
     return {
         "name": name,
@@ -496,7 +566,8 @@ def _build_event(name, venue_name, event_date, start_time, end_time,
         "nearby_stations": venue["nearby_stations"],
         "line": venue["line"],
         "expected_visitors": visitors,
-        "visitors_source": source,  # kbo_weekday / official_actual_YYYY / venue_capacity
+        "visitors_source": source,  # kbo_weekday / official_actual_YYYY / official_planned_YYYY / venue_capacity
+        "visitors_compare": extra,  # 실측·계획 비교 메타 (있을 때만)
         "event_date": dt.strftime("%Y-%m-%d"),
         "day_type": _day_type(dt),
         "start_time": start_time,

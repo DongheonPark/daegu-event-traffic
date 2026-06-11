@@ -157,6 +157,8 @@
         {% set src = focus.get('visitors_source', '') %}
         {% if src.startswith('official_actual') %}
           <span style="font-size:.7rem;color:#16a34a;background:#dcfce7;padding:1px 5px;border-radius:3px">실측 {{ src.split('_')[-1] }}</span>
+        {% elif src.startswith('official_planned') %}
+          <span style="font-size:.7rem;color:#0369a1;background:#dbeafe;padding:1px 5px;border-radius:3px">신고 계획 {{ src.split('_')[-1] }}</span>
         {% elif src.startswith('kbo') %}
           <span style="font-size:.7rem;color:#64748b">KBO 요일 평균</span>
         {% else %}
@@ -165,11 +167,18 @@
       </span>
     </div>
     {% set src = focus.get('visitors_source', '') %}
+    {% set vc = focus.get('visitors_compare') %}
     <div style="margin-top:6px;padding:8px 10px;background:#f8fafc;border-left:3px solid #cbd5e1;
                 border-radius:4px;font-size:.74rem;color:#64748b;line-height:1.6">
       📊 <b>산출 근거:</b>
       {% if src.startswith('official_actual') %}
-        문화체육관광부 {{ src.split('_')[-1] }}년 지역축제 발표 방문객 ÷ 행사 일수
+        문화체육관광부 {{ src.split('_')[-1] }}년 <b>실측</b> 일평균 방문객
+        {% if vc %}
+          · 올해 {{ vc.compare_year }} 신고 계획 {{ "{:,}".format(vc.compare_daily) }}명
+          ({% if vc.compare_delta_pct >= 0 %}+{% endif %}{{ vc.compare_delta_pct }}%)
+        {% endif %}
+      {% elif src.startswith('official_planned') %}
+        문화체육관광부 {{ src.split('_')[-1] }}년 지역축제 개최계획 <b>신고값</b> (실측 미집계)
       {% elif src == 'kbo_weekday' %}
         KBO 삼성라이온즈 최근 시즌 요일별 평균 관중 추정값
       {% else %}

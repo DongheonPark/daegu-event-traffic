@@ -81,12 +81,19 @@
       <div class="stat-row"><span class="k">접근유형</span><span class="v">{{ access_label }}</span></div>
       <div class="stat-row"><span class="k">출처</span><span class="v">{{ event.get('source', 'kbo/curated') }}</span></div>
       {% set vs = event.get('visitors_source', '') %}
+      {% set vc = event.get('visitors_compare') %}
       <div style="margin-top:10px;padding:10px 12px;background:#f8fafc;border-left:3px solid #64748b;
                   border-radius:4px;font-size:.78rem;color:#475569;line-height:1.6">
         📊 <b>방문객 산출 근거:</b><br>
         {% if vs.startswith('official_actual') %}
-          문화체육관광부 {{ vs.split('_')[-1] }}년 지역축제 개최계획 현황 발표 방문객
-          ÷ 행사 일수 = 일평균 (행사명 부분 매칭).
+          문화체육관광부 {{ vs.split('_')[-1] }}년 <b>실측</b> 일평균 방문객 (날짜 ±14일 매칭).
+          {% if vc %}
+            <br>· 올해 {{ vc.compare_year }} 신고 계획 {{ "{:,}".format(vc.compare_daily) }}명 — 실측 대비
+            {% if vc.compare_delta_pct >= 0 %}+{% endif %}{{ vc.compare_delta_pct }}%
+          {% endif %}
+        {% elif vs.startswith('official_planned') %}
+          문화체육관광부 {{ vs.split('_')[-1] }}년 지역축제 개최계획 <b>신고값</b>
+          (아직 행사 종료 전이라 실측 미집계).
         {% elif vs == 'kbo_weekday' %}
           KBO 삼성라이온즈 최근 시즌 요일별 평균 관중
           (월~목 1만 / 금 1.4만 / 토 1.9만 / 일 1.7만).

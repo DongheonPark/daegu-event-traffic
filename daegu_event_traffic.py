@@ -548,11 +548,15 @@ INFLOW_PATTERNS = {
     # festival은 행사 길이에 따라 동적 생성 (_festival_inflow)
 }
 
-# 종료 시각 기준 분배 (체류 모델 미적용 카테고리)
+# 종료 시각 기준 분배 — 종료 직후가 피크, 시간 갈수록 감소가 자연스러움.
+# KBO: 종료 22시 → 22시 55%(피크) / 23시 30% / +2h(24시) 15%는 막차 끊긴 시간대라
+# 지하철로 흡수되지 않고 택시·도보 등 다른 수단으로 분산되어 버려짐(clip 처리).
+# 즉 24시 이후 분량을 23시에 누적하는 clamp 방식이 23시 막대를 부풀리던 문제를
+# 정직하게 인정 — "막차 끊긴 후 사람은 지하철역 안 옴"이 더 현실적.
 OUTFLOW_PATTERNS = {
-    "kbo":     {0: 0.60, 1: 0.25, 2: 0.15},
-    "concert": {0: 0.70, 1: 0.30},
-    "etc":     {0: 0.60, 1: 0.25, 2: 0.15},
+    "kbo":     {0: 0.55, 1: 0.30, 2: 0.15},
+    "concert": {0: 0.55, 1: 0.30, 2: 0.15},
+    "etc":     {0: 0.55, 1: 0.25, 2: 0.15, 3: 0.05},
 }
 
 # 체류 시간 시프트 모델 적용 (입장 분포를 N시간 후로 이동해 퇴장으로 사용)
@@ -612,17 +616,18 @@ def _build_inflow_outflow(event, subway_visitors: int):
             if 5 <= out_h <= 23:
                 outflow_by_hour[out_h] = outflow_by_hour.get(out_h, 0) + cnt
     else:
-        # 종료 시각 기준 분배
-        # 시간 범위(5~23) 밖으로 떨어지는 인원은 가장 가까운 경계 시각에 합산 —
-        # KBO 22시 종료 + offset 2 = 24시처럼 자정 너머 귀가 인원이 통째로 누락되는
-        # 문제 방지 (23시 막대에 흡수시켜 총량 보존).
+        # 종료 시각 기준 분배 — 5~23시 범위 밖 시각은 clip(버림).
+        # 자정 이후(막차 끊긴 시간)는 지하철로 흡수되지 않고 택시·도보 등 다른 수단으로
+        # 분산되므로 23시에 누적(clamp)하는 대신 자연스럽게 모델에서 빠진다.
+        # 이렇게 해야 종료 직후 시각(피크)이 후속 시각보다 작아지는 역전 현상이 방지됨.
         out_pattern = OUTFLOW_PATTERNS.get(category, OUTFLOW_PATTERNS["etc"])
         outflow_by_hour = {}
         for offset, ratio in out_pattern.items():
             h = end_h + offset
-            h_clamped = max(5, min(23, h))
+            if not (5 <= h <= 23):
+                continue   # clip: 막차 끊긴 시간대 분량은 버림
             cnt = round(subway_visitors * ratio)
-            outflow_by_hour[h_clamped] = outflow_by_hour.get(h_clamped, 0) + cnt
+            outflow_by_hour[h] = outflow_by_hour.get(h, 0) + cnt
 
     return inflow_by_hour, outflow_by_hour
 
@@ -912,19 +917,25 @@ def _build_folium_map(event, congestion_result):
 # ============================================================
 # 함수 6-2: 통합 HTML 리포트 생성
 # ============================================================
+def _visitor_source_label(event) -> str:
+    """방문객 출처 작은 배지 HTML — 'official_actual' / 'official_planned' 등 새 포맷 대응."""
+    src = event.get("visitors_source", "")
+    if src.startswith("official_actual"):
+        year = src.split("_")[-1]
+        return (f'<span style="font-size:.7rem;color:#16a34a;background:#dcfce7;'
+                f'padding:1px 6px;border-radius:3px;margin-left:4px">실측 {year}</span>')
+    if src.startswith("official_planned"):
+        year = src.split("_")[-1]
+        return (f'<span style="font-size:.7rem;color:#0369a1;background:#dbeafe;'
+                f'padding:1px 6px;border-radius:3px;margin-left:4px">신고 계획 {year}</span>')
+    return '<span style="font-size:.7rem;color:#94a3b8">(추정)</span>'
+
+
 def generate_no_subway_report(event) -> str:
     """지하철 미접근 행사장용 간이 리포트 (자가용·시내버스 안내)."""
     line = event.get("line", "지하철 미접근")
     visitors = event.get("expected_visitors", 0)
-    src = event.get("visitors_source", "")
-    if src.startswith("official_actual"):
-        year = src.split("_")[-1]
-        visitor_label = (
-            f'<span style="font-size:.7rem;color:#16a34a;background:#dcfce7;'
-            f'padding:1px 6px;border-radius:3px;margin-left:4px">실측 {year}</span>'
-        )
-    else:
-        visitor_label = '<span style="font-size:.7rem;color:#94a3b8">(추정)</span>'
+    visitor_label = _visitor_source_label(event)
 
     return f"""<!DOCTYPE html>
 <html lang="ko">
@@ -1074,15 +1085,34 @@ def generate_html_report(event, congestion_result, forecast, llm_response, weath
 
     # --- 방문객 데이터 출처 라벨 (KPI 배지) + 산출 근거 (KPI 아래 한 줄) ---
     src = event.get("visitors_source", "")
+    cmp_meta = event.get("visitors_compare") or {}
     if src.startswith("official_actual"):
         year = src.split("_")[-1]
         visitor_source_label = (
             f'<span style="font-size:.7rem;color:#16a34a;background:#dcfce7;'
             f'padding:1px 6px;border-radius:3px;margin-left:4px">실측 {year}</span>'
         )
+        # 2026 계획값과 비교 가능하면 증감 표시
+        if cmp_meta:
+            sign = "+" if cmp_meta["compare_delta_pct"] >= 0 else ""
+            visitor_source_detail = (
+                f'📊 <b>산출 근거:</b> 문화체육관광부 {year}년 실측 일평균 방문객 채택. '
+                f'(올해 {cmp_meta["compare_year"]} 신고 계획 {cmp_meta["compare_daily"]:,}명, '
+                f'실측 대비 {sign}{cmp_meta["compare_delta_pct"]}%)'
+            )
+        else:
+            visitor_source_detail = (
+                f'📊 <b>산출 근거:</b> 문화체육관광부 {year}년 지역축제 자료 일평균 방문객 (날짜 ±14일 매칭).'
+            )
+    elif src.startswith("official_planned"):
+        year = src.split("_")[-1]
+        visitor_source_label = (
+            f'<span style="font-size:.7rem;color:#0369a1;background:#dbeafe;'
+            f'padding:1px 6px;border-radius:3px;margin-left:4px">신고 계획 {year}</span>'
+        )
         visitor_source_detail = (
-            f'📊 <b>산출 근거:</b> 문화체육관광부 {year}년 지역축제 개최계획 현황 발표 방문객 '
-            f'÷ 행사 일수 = 일평균 방문객 (행사명 부분 매칭, 다년도 매칭 시 최대값 채택)'
+            f'📊 <b>산출 근거:</b> 문화체육관광부 {year}년 지역축제 개최계획 신고값 '
+            f'(아직 행사 종료 전이라 실측 미집계, 주최측 신고 기준).'
         )
     elif src == "kbo_weekday":
         visitor_source_label = (
@@ -1351,21 +1381,7 @@ def generate_html_report(event, congestion_result, forecast, llm_response, weath
   }})();
   </script>
 
-  <!-- 행사 정보 & 공지 (주최측 포털 skeleton) -->
-  <div class="section">
-    <h2>📋 행사 정보</h2>
-    {f'<p style="color:#475569;font-size:.9rem;margin-bottom:16px">{description}</p>' if description else ''}
-    <div class="event-grid">
-      <div>
-        <h3 style="font-size:.9rem;font-weight:700;margin-bottom:12px;color:#1e3a5f">📢 공지사항</h3>
-        {notices_html}
-      </div>
-      <div>
-        <h3 style="font-size:.9rem;font-weight:700;margin-bottom:12px;color:#1e3a5f">🕐 행사 일정</h3>
-        <ul class="sch-list">{schedule_html}</ul>
-      </div>
-    </div>
-  </div>
+  {f'<div class="section"><h2>📋 행사 정보</h2><p style="color:#475569;font-size:.9rem">{description}</p></div>' if description else ''}
 
   <!-- 데이터 출처 및 한계 고지 -->
   <div class="section" style="background:#f8fafc;border-left:4px solid #94a3b8">

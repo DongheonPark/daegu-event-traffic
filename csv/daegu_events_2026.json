@@ -90,11 +90,11 @@
     "category": "festival"
   },
   {
-    "name": "동대구 스트릿 페스타",
+    "name": "제20회 대구국제뮤지컬페스티벌 ‘만원의 행복’",
     "venue": "동성로",
-    "event_date": "2026-06-13",
-    "duration_days": 2,
-    "start_time": 16,
+    "event_date": "2026-06-14",
+    "duration_days": 1,
+    "start_time": 14,
     "end_time": 22,
     "category": "festival"
   },

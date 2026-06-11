@@ -106,6 +106,8 @@
         {% set src = e.get('visitors_source', '') %}
         {% if src.startswith('official_actual') %}
         <span style="font-size:.72rem;color:#16a34a;background:#dcfce7;padding:1px 5px;border-radius:3px">실측 {{ src.split('_')[-1] }}</span>
+        {% elif src.startswith('official_planned') %}
+        <span style="font-size:.72rem;color:#0369a1;background:#dbeafe;padding:1px 5px;border-radius:3px">신고 계획 {{ src.split('_')[-1] }}</span>
         {% else %}
         <span style="font-size:.72rem;color:#94a3b8;">(추정)</span>
         {% endif %}
