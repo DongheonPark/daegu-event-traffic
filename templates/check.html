@@ -246,9 +246,23 @@
   </div>
   {% endif %}
 
-  {# 차편 적재 변화 (같은 호선일 때만 노선 carry-over 모델 적용) #}
-  {% if segment_loads %}
-  {% set sl = segment_loads %}
+  {# 차편 적재 변화 — 직통 또는 환승 두 구간 #}
+  {% if segment_loads_list and segment_loads_list|length > 0 %}
+  <div class="card" style="border-left:4px solid #2563eb">
+    <h3>🚇 차편 적재량 변화
+      <span class="sub">{% if segment_loads_list|length > 1 %}환승 경로 · {% endif %}출발 → 도착 구간 누적 추정</span>
+    </h3>
+    {% for sl in segment_loads_list %}
+      {% if not loop.first %}
+      <div style="margin:18px 0 14px;padding:8px 12px;background:#fef3c7;border-left:3px solid #f59e0b;
+                  border-radius:4px;font-size:.82rem;color:#92400e;font-weight:700">
+        🔁 환승: {{ segment_loads_list[loop.index0 - 1].transfer_at or segment_loads_list[loop.index0 - 1].to }}역에서
+        {{ segment_loads_list[loop.index0 - 1].line }}호선 → {{ sl.line }}호선
+        <span style="color:#64748b;font-weight:400;font-size:.74rem">
+          (환승 시 차내 인원 0에서 다시 시작)
+        </span>
+      </div>
+      {% endif %}
   {% set pad_l = 36 %}
   {% set pad_r = 28 %}
   {% set pad_t = 16 %}
@@ -261,13 +275,11 @@
   {% set y_max = ((y_max_raw // 20) + 1) * 20 %}
   {% set n = sl.points | length %}
   {% set step = inner_w / (n - 1) if n > 1 else inner_w %}
-  <div class="card" style="border-left:4px solid #2563eb">
-    <h3>🚇 차편 적재량 변화
-      <span class="sub">출발 → 도착 구간 누적 추정</span>
-    </h3>
-    <p style="font-size:.78rem;color:#64748b;margin-bottom:10px;line-height:1.5">
-      {{ sl.time }} · {{ sl.line }}호선 {{ '시내방향' if sl.direction == 'DOWN' else '외곽방향' }} ·
-      {{ sl.cars }}량 편성 기준 · <b>{{ sl.from }} → {{ sl.to }}</b>
+    <div style="font-size:.78rem;color:#1e293b;margin-bottom:6px;font-weight:600">
+      {{ sl.leg_label or '' }}{% if sl.leg_label %} · {% endif %}{{ sl.from }} → {{ sl.to }}
+    </div>
+    <p style="font-size:.74rem;color:#64748b;margin-bottom:10px;line-height:1.5">
+      {{ sl.time }} · {{ sl.line }}호선 {{ '시내방향' if sl.direction == 'DOWN' else '외곽방향' }} · {{ sl.cars }}량 편성
     </p>
     <div style="width:100%;overflow-x:auto">
     <svg viewBox="0 0 {{ vb_w }} {{ vb_h }}" style="width:100%;max-width:760px;height:auto;display:block">
@@ -331,7 +343,8 @@
       </text>
     </svg>
     </div>
-    <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:.7rem;color:#64748b;margin-top:6px">
+    {% endfor %}
+    <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:.7rem;color:#64748b;margin-top:10px">
       <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#16a34a;vertical-align:middle"></span> 여유 (~30명)</span>
       <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#2563eb;vertical-align:middle"></span> 보통 (30~60)</span>
       <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#f59e0b;vertical-align:middle"></span> 혼잡 (60~100)</span>

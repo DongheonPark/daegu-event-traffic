@@ -355,67 +355,47 @@ def check_route():
                 "in_window": ov,
             })
 
-    # 출발역→도착역 노선 적재 변화 (같은 호선 한정, A·C 시나리오에서만 유의미)
-    segment_loads = None
-    if (from_station and to_station
-            and from_station.get("line") == to_station.get("line")
-            and _df is not None and _col_map.get("station")):
+    # 출발역→도착역 노선 적재 변화 (같은 호선 직통 + 환승 케이스 모두 처리)
+    segment_loads_list = []
+    if from_station and to_station and _df is not None and _col_map.get("station"):
         try:
-            import fetch_train_load as ftl
-            line_no = int(from_station["line"])
-            from_id = int(from_station["id"])
-            to_id   = int(to_station["id"])
-            direction = "DOWN" if from_id < to_id else "UP"
             hour_i = check_dt.hour
             min_i  = check_dt.minute
             day_kor = "평일" if check_dt.weekday() < 5 else (
                 "토요일" if check_dt.weekday() == 5 else "일요일")
-            # 노선 전체 적재 dict
-            load_h = ftl.compute_line_load(_df, _col_map, line_no, direction, hour_i, day_kor)
-            load_n = ftl.compute_line_load(_df, _col_map, line_no, direction, hour_i + 1, day_kor) \
-                     if hour_i < 23 else load_h
-            # 호선 정거장 순서로 from~to 구간 잘라내기
-            stations_line = [s for s in fe.load_subway_stations_for_map() if s["line"] == line_no]
-            stations_line.sort(key=lambda s: int(s["id"]), reverse=(direction == "UP"))
-            in_seg, segment_stations = False, []
-            for s in stations_line:
-                if s["name"] == from_station["name"]:
-                    in_seg = True
-                if in_seg:
-                    segment_stations.append(s)
-                if s["name"] == to_station["name"]:
-                    break
-            # 분 단위 S-curve 보간
-            import math
-            r = min_i / 60.0
-            r_smooth = 0.5 - 0.5 * math.cos(math.pi * r)
-            cars = LINE_CARS.get(line_no, 6)
-            seg_points = []
-            for s in segment_stations:
-                lh = load_h.get(s["name"], 0.0)
-                ln = load_n.get(s["name"], lh)
-                v = lh + (ln - lh) * r_smooth
-                per_car = v / cars if cars else 0
-                seg_points.append({
-                    "station":  s["name"],
-                    "load":     round(v),
-                    "per_car":  round(per_car, 1),
-                    "level":    _crowding_level(v, line_no),
-                })
-            if len(seg_points) >= 2:
-                segment_loads = {
-                    "line":      line_no,
-                    "direction": direction,
-                    "cars":      cars,
-                    "from":      from_station["name"],
-                    "to":        to_station["name"],
-                    "time":      check_dt.strftime("%H:%M"),
-                    "points":    seg_points,
-                    "max_per_car": max(p["per_car"] for p in seg_points),
-                }
+            time_label = check_dt.strftime("%H:%M")
+            from_line = int(from_station.get("line", 0))
+            to_line   = int(to_station.get("line", 0))
+            if from_line == to_line and from_line > 0:
+                sl = _build_segment_load(
+                    from_station["name"], to_station["name"],
+                    from_line, hour_i, min_i, day_kor,
+                )
+                if sl:
+                    sl["time"] = time_label
+                    sl["leg_label"] = "직통"
+                    segment_loads_list.append(sl)
+            elif from_line > 0 and to_line > 0:
+                hub = TRANSFER_HUBS.get(frozenset([from_line, to_line]))
+                if hub:
+                    sl1 = _build_segment_load(
+                        from_station["name"], hub, from_line, hour_i, min_i, day_kor,
+                    )
+                    sl2 = _build_segment_load(
+                        hub, to_station["name"], to_line, hour_i, min_i, day_kor,
+                    )
+                    if sl1:
+                        sl1["time"] = time_label
+                        sl1["leg_label"] = f"1구간 · {from_line}호선"
+                        sl1["transfer_at"] = hub
+                        segment_loads_list.append(sl1)
+                    if sl2:
+                        sl2["time"] = time_label + " (환승 후)"
+                        sl2["leg_label"] = f"2구간 · {to_line}호선"
+                        segment_loads_list.append(sl2)
         except Exception as _e:
             print(f"⚠️  segment_loads 계산 실패: {_e}")
-            segment_loads = None
+            segment_loads_list = []
 
     # 도로 부하 추정 (행사 매칭된 경우) — PDF 표 3-12·3-20 기반
     road_load = None
@@ -452,7 +432,7 @@ def check_route():
         ai_available=fai.is_available(),
         time_comparison=time_comparison,
         road_load=road_load,
-        segment_loads=segment_loads,
+        segment_loads_list=segment_loads_list,
     )
 
 
@@ -963,6 +943,61 @@ def _crowding_level(per_train: float, line: int = 1) -> dict:
     if per_train < t3:
         return {"level": "혼잡", "color": "#f59e0b", "emoji": "🟡"}
     return {"level": "매우 혼잡", "color": "#dc2626", "emoji": "🔴"}
+
+
+def _build_segment_load(from_name: str, to_name: str, line_no: int,
+                         hour_i: int, min_i: int, day_kor: str) -> "dict | None":
+    """같은 호선 내 from_name → to_name 구간의 정거장별 차편 적재량 dict.
+    환승 헬퍼: 호출자가 호선과 출발/도착역을 명시.
+    """
+    if _df is None or not _col_map.get("station"):
+        return None
+    if line_no <= 0 or not from_name or not to_name or from_name == to_name:
+        return None
+    import fetch_train_load as ftl, math
+    stations_line = [s for s in fe.load_subway_stations_for_map() if s["line"] == line_no]
+    from_id = next((int(s["id"]) for s in stations_line if s["name"] == from_name), None)
+    to_id   = next((int(s["id"]) for s in stations_line if s["name"] == to_name),   None)
+    if from_id is None or to_id is None:
+        return None
+    direction = "DOWN" if from_id < to_id else "UP"
+    load_h = ftl.compute_line_load(_df, _col_map, line_no, direction, hour_i, day_kor)
+    load_n = ftl.compute_line_load(_df, _col_map, line_no, direction, hour_i + 1, day_kor) \
+             if hour_i < 23 else load_h
+    stations_line.sort(key=lambda s: int(s["id"]), reverse=(direction == "UP"))
+    in_seg, seg_stations = False, []
+    for s in stations_line:
+        if s["name"] == from_name:
+            in_seg = True
+        if in_seg:
+            seg_stations.append(s)
+        if s["name"] == to_name:
+            break
+    r_smooth = 0.5 - 0.5 * math.cos(math.pi * (min_i / 60.0))
+    cars_n = LINE_CARS.get(line_no, 6)
+    seg_points = []
+    for s in seg_stations:
+        lh = load_h.get(s["name"], 0.0)
+        ln = load_n.get(s["name"], lh)
+        v = lh + (ln - lh) * r_smooth
+        pc = v / cars_n if cars_n else 0
+        seg_points.append({
+            "station":  s["name"],
+            "load":     round(v),
+            "per_car":  round(pc, 1),
+            "level":    _crowding_level(v, line_no),
+        })
+    if len(seg_points) < 2:
+        return None
+    return {
+        "line":        line_no,
+        "direction":   direction,
+        "cars":        cars_n,
+        "from":        from_name,
+        "to":          to_name,
+        "points":      seg_points,
+        "max_per_car": max(p["per_car"] for p in seg_points),
+    }
 
 
 def _day_type_kor(day_type_code: str) -> str:
