@@ -868,15 +868,89 @@
 
   async function fetchOneCrowding(seg, direction, dayType, dateStr) {
     const t = seg.trains[seg.mainIdx];
-    const url = `/api/crowding?stn=${encodeURIComponent(seg.stnName)}`
-              + `&line=${seg.line}&dir=${direction}`
-              + `&time=${encodeURIComponent(t.time)}`
-              + `&day=${dayType}&date=${dateStr}`;
+    let url = `/api/crowding?stn=${encodeURIComponent(seg.stnName)}`
+            + `&line=${seg.line}&dir=${direction}`
+            + `&time=${encodeURIComponent(t.time)}`
+            + `&day=${dayType}&date=${dateStr}`;
+    // 같은 호선 직통이면 도착역 정보 추가 — segment 곡선 생성
+    if (destination && destination.line === seg.line && destination.name !== seg.stnName) {
+      url += `&to_stn=${encodeURIComponent(destination.name)}`;
+    } else if (seg.toStn) {
+      url += `&to_stn=${encodeURIComponent(seg.toStn)}`;
+    }
     const r = await fetch(url);
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const d = await r.json();
     if (d.error) throw new Error(d.error);
     return d;
+  }
+
+  function buildSegmentSVG(sl) {
+    const PAD_L = 36, PAD_R = 28, PAD_T = 16, PAD_B = 46;
+    const INNER_W = 600, INNER_H = 130;
+    const VB_W = INNER_W + PAD_L + PAD_R;
+    const VB_H = INNER_H + PAD_T + PAD_B;
+    const yMaxRaw = sl.max_per_car > 20 ? sl.max_per_car * 1.2 : 30;
+    const yMax = (Math.floor(yMaxRaw / 20) + 1) * 20;
+    const n = sl.points.length;
+    const step = n > 1 ? INNER_W / (n - 1) : INNER_W;
+
+    let parts = [`<svg viewBox="0 0 ${VB_W} ${VB_H}" style="width:100%;max-width:760px;height:auto;display:block">`];
+    // y격자
+    for (let gi = 0; gi < 5; gi++) {
+      const gy = PAD_T + INNER_H * gi / 4;
+      const gv = Math.round(yMax * (4 - gi) / 4);
+      const dash = gi < 4 ? ' stroke-dasharray="3,3"' : '';
+      parts.push(`<line x1="${PAD_L}" y1="${gy}" x2="${PAD_L + INNER_W}" y2="${gy}" stroke="#e2e8f0" stroke-width="1"${dash}/>`);
+      parts.push(`<text x="${PAD_L - 6}" y="${gy + 3}" text-anchor="end" font-size="9" fill="#94a3b8">${gv}</text>`);
+    }
+    parts.push(`<text x="${PAD_L - 6}" y="${PAD_T - 4}" text-anchor="end" font-size="9" fill="#64748b" font-weight="700">객차당</text>`);
+    // 혼잡 구간 배경 (60명 위)
+    const y60 = PAD_T + INNER_H * (1 - Math.min(60, yMax) / yMax);
+    if (y60 > PAD_T) {
+      parts.push(`<rect x="${PAD_L}" y="${PAD_T}" width="${INNER_W}" height="${Math.max(0, y60 - PAD_T)}" fill="#fee2e2" opacity="0.4"/>`);
+    }
+    // 폴리라인
+    const pts = sl.points.map((p, i) => {
+      const x = PAD_L + i * step;
+      const ratio = Math.min(1, p.per_car / yMax);
+      const y = PAD_T + INNER_H * (1 - ratio);
+      return [x, y];
+    });
+    parts.push(`<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"/>`);
+    // 점 + 라벨
+    sl.points.forEach((p, i) => {
+      const [x, y] = pts[i];
+      const isEnd = i === 0 || i === n - 1;
+      const r = isEnd ? 5 : 3.5;
+      const labelY = PAD_T + INNER_H + 14;
+      parts.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="${p.level.color}" stroke="white" stroke-width="1.5"/>`);
+      parts.push(`<text x="${x}" y="${y - 9}" text-anchor="middle" font-size="${isEnd?11:9}" font-weight="${isEnd?700:500}" fill="${p.level.color}">${p.per_car}</text>`);
+      parts.push(`<text x="${x}" y="${labelY}" text-anchor="middle" font-size="${isEnd?10:9}" font-weight="${isEnd?700:400}" fill="${isEnd?'#1e293b':'#64748b'}" transform="rotate(-25 ${x} ${labelY})">${p.station}</text>`);
+    });
+    const last = sl.points[sl.points.length - 1];
+    parts.push(`<text x="${PAD_L + INNER_W}" y="${PAD_T + INNER_H + 38}" text-anchor="end" font-size="10" font-weight="700" fill="${last.level.color}">도착 시 ${last.level.emoji} ${last.level.level}</text>`);
+    parts.push('</svg>');
+
+    const dirLabel = sl.direction === 'DOWN' ? '시내방향' : '외곽방향';
+    return `
+      <div style="margin-top:14px;padding:14px;background:#f8fafc;border-radius:8px;border-left:4px solid #2563eb">
+        <div style="font-size:.92rem;font-weight:700;color:#1e293b;margin-bottom:4px">🚇 차편 적재량 변화</div>
+        <p style="font-size:.74rem;color:#64748b;margin:0 0 10px 0;line-height:1.5">
+          ${sl.time} · ${sl.line}호선 ${dirLabel} · ${sl.cars}량 편성 · <b>${sl.from} → ${sl.to}</b>
+        </p>
+        <div style="width:100%;overflow-x:auto">${parts.join('')}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:.7rem;color:#64748b;margin-top:6px">
+          <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#16a34a;vertical-align:middle"></span> 여유 (~30)</span>
+          <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#2563eb;vertical-align:middle"></span> 보통 (30~60)</span>
+          <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#f59e0b;vertical-align:middle"></span> 혼잡 (60~100)</span>
+          <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#dc2626;vertical-align:middle"></span> 매우혼잡 (100+)</span>
+        </div>
+        <p style="font-size:.7rem;color:#94a3b8;margin-top:8px;line-height:1.5">
+          ※ 노선 누적 carry-over 모델 — 출발역 정차 시점과 도착역 도달 시점 사이 차편 안 인원이 어떻게 누적되는지 시각화.
+          OD 데이터 부재로 절대값은 ±오차, <b>구간 간 상대 변화는 신뢰</b>.
+        </p>
+      </div>`;
   }
 
   async function loadCrowding(train) {
@@ -953,7 +1027,14 @@
         </div>`);
     });
 
-    $('crowdingRows').innerHTML = rows.join('');
+    // 출발→도착 구간 곡선 (있으면 첫 결과 기준 추가)
+    let segmentHTML = '';
+    const slData = results.find(r => r.data && r.data.segment_loads);
+    if (slData) {
+      segmentHTML = buildSegmentSVG(slData.data.segment_loads);
+    }
+
+    $('crowdingRows').innerHTML = rows.join('') + segmentHTML;
     $('crowdingBox').style.display = 'block';
 
     if (eventData) {

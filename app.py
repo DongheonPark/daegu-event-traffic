@@ -1106,6 +1106,7 @@ def api_crowding():
     train_time = request.args.get("time", "").strip()
     day_code = request.args.get("day", "WEEKDAY").upper()
     date_str = request.args.get("date", "").strip()
+    to_stn = request.args.get("to_stn", "").strip()  # 선택: 도착역 — segment 곡선 생성용
 
     if not stn or not line_s.isdigit() or ":" not in train_time:
         return jsonify({"error": "stn·line·time 파라미터가 필요합니다"}), 400
@@ -1143,6 +1144,53 @@ def api_crowding():
             event_per_train = event_addition / trains_per_hour
 
     total_per_train = per_train_normal + event_per_train
+
+    # 출발역 → 도착역 정거장별 차편 적재 변화 (to_stn 제공 시)
+    segment_loads = None
+    if to_stn and _df is not None and _col_map.get("station"):
+        try:
+            load_h = ftl.compute_line_load(_df, _col_map, line, direction, hour_i, day_kor)
+            load_n = ftl.compute_line_load(_df, _col_map, line, direction, hour_i + 1, day_kor) \
+                     if hour_i < 23 else load_h
+            stations_line = [s for s in fe.load_subway_stations_for_map() if s["line"] == line]
+            stations_line.sort(key=lambda s: int(s["id"]), reverse=(direction == "UP"))
+            in_seg, seg_stations = False, []
+            for s in stations_line:
+                if s["name"] == stn:
+                    in_seg = True
+                if in_seg:
+                    seg_stations.append(s)
+                if s["name"] == to_stn:
+                    break
+            import math
+            r = min_i / 60.0
+            r_smooth = 0.5 - 0.5 * math.cos(math.pi * r)
+            cars_n = LINE_CARS.get(line, 6)
+            seg_points = []
+            for s in seg_stations:
+                lh = load_h.get(s["name"], 0.0)
+                ln = load_n.get(s["name"], lh)
+                v = lh + (ln - lh) * r_smooth
+                pc = v / cars_n if cars_n else 0
+                seg_points.append({
+                    "station":  s["name"],
+                    "load":     round(v),
+                    "per_car":  round(pc, 1),
+                    "level":    _crowding_level(v, line),
+                })
+            if len(seg_points) >= 2:
+                segment_loads = {
+                    "line":        line,
+                    "direction":   direction,
+                    "cars":        cars_n,
+                    "from":        stn,
+                    "to":          to_stn,
+                    "time":        train_time,
+                    "points":      seg_points,
+                    "max_per_car": max(p["per_car"] for p in seg_points),
+                }
+        except Exception as _e:
+            print(f"⚠️  /api/crowding segment_loads 계산 실패: {_e}")
 
     # 방안 D: PDF 시 공식 시간대 분포로 보간 모델 검증 (간선도로 + 시 경계)
     import fetch_traffic_survey as fts
@@ -1198,6 +1246,7 @@ def api_crowding():
                      "시간대 분포와 비교 — 첨두 위치·곡선 형태 일치도 확인용. "
                      "출처: 2025년 대구 교통관련 기초조사 표 3-18·3-20."),
         },
+        "segment_loads": segment_loads,
     })
 
 
